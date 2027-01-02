@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="유튜브 영어 마스터" />
-  <title>유튜브 영어 마스터 v1.8</title>
+  <title>유튜브 영어 마스터 v1.9</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -32,22 +32,16 @@
       -webkit-backface-visibility: hidden;
     }
     .card-back { transform: rotateY(180deg); }
-    .listening-pulse { animation: pulseRing 1.2s infinite; }
-    @keyframes pulseRing {
-      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
-      70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
-    }
     .blank-slot {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 2px 8px;
-      border-radius: 8px;
+      padding: 4px 10px;
+      border-radius: 10px;
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 1.02rem;
       line-height: 1.4;
-      border: 1px solid #c7d2fe;
+      border: 1.5px solid #c7d2fe;
       background: #eef2ff;
       color: #3730a3;
     }
@@ -65,282 +59,282 @@
 </head>
 <body class="min-h-screen flex flex-col">
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/90">
-    <div class="max-w-3xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-2">
-      <button type="button" data-action="go-home" class="flex items-center gap-2 text-left min-w-0">
-        <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-slate-900 text-white text-xs font-bold shrink-0">YT</span>
-        <span class="font-bold text-slate-900 truncate text-sm sm:text-base">유튜브 영어 마스터</span>
-        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 shrink-0">v1.8</span>
+    <div class="max-w-3xl mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2">
+      <button type="button" data-action="go-home" class="flex items-center gap-2.5 text-left min-w-0">
+        <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-slate-900 text-white text-sm font-bold shrink-0">YT</span>
+        <span class="font-bold text-slate-900 truncate text-base sm:text-lg">유튜브 영어 마스터</span>
+        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 shrink-0">v1.9</span>
       </button>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" data-action="open-view" data-view="sentences" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" data-action="open-view" data-view="sentences" class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">
           문장 <span id="header-count" class="font-bold text-blue-600">0</span>
         </button>
-        <button type="button" data-action="open-voice-modal" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 hover:bg-slate-50 text-slate-700">
+        <button type="button" data-action="open-voice-modal" class="px-3.5 py-2 rounded-xl text-sm font-semibold border border-slate-200 hover:bg-slate-50 text-slate-700">
           🔊 음성
         </button>
       </div>
     </div>
   </header>
 
-  <div id="error-banner" class="hidden max-w-3xl w-full mx-auto px-3 sm:px-4 pt-3">
-    <div class="p-3 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center justify-between gap-2">
+  <div id="error-banner" class="hidden max-w-3xl w-full mx-auto px-3 sm:px-5 pt-3">
+    <div class="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-center justify-between gap-2">
       <span id="error-banner-text" class="min-w-0 break-words"></span>
       <button type="button" data-action="dismiss-error" class="font-bold underline shrink-0">닫기</button>
     </div>
   </div>
 
-  <main class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-5 space-y-4">
+  <main class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-5 py-5 space-y-5">
     <!-- 홈 -->
     <section id="view-home" class="space-y-4">
-      <div class="bg-white border border-slate-200/90 rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
         <div class="min-w-0">
-          <h1 class="text-lg sm:text-xl font-bold text-slate-900">오늘의 영어 학습</h1>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-            문장 <strong id="home-total" class="text-slate-800">0</strong>개 · 오답 <strong id="home-wrong" class="text-rose-600">0</strong>개 · TTS <strong id="home-voice-label" class="text-blue-700">남성 · 1.3x</strong>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-900">오늘의 영어 학습</h1>
+          <p class="text-sm text-slate-500 mt-1">
+            문장 <strong id="home-total" class="text-slate-800">0</strong>개 · 오답 <strong id="home-wrong" class="text-rose-600">0</strong>개 · <strong id="home-voice-label" class="text-blue-700">미국 남성 · 1.3x</strong>
           </p>
         </div>
-        <div class="flex items-center gap-2 w-full sm:w-auto">
-          <button type="button" data-action="open-yt-modal" class="flex-1 sm:flex-initial px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white">+ 유튜브 추가</button>
-          <button type="button" data-action="open-add-modal" class="flex-1 sm:flex-initial px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white">+ 문장 추가</button>
+        <div class="flex items-center gap-2.5 w-full sm:w-auto">
+          <button type="button" data-action="open-yt-modal" class="flex-1 sm:flex-initial px-4 py-3 rounded-2xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white">+ 유튜브 추가</button>
+          <button type="button" data-action="open-add-modal" class="flex-1 sm:flex-initial px-4 py-3 rounded-2xl text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white">+ 문장 추가</button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <button type="button" data-action="open-view" data-view="blank" class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-indigo-400 text-left transition">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <button type="button" data-action="open-view" data-view="blank" class="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200 hover:border-indigo-400 text-left transition">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-base font-bold text-slate-900">1. 빈칸 퀴즈</span>
-            <span class="text-xs px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-semibold">구동사 2~3칸</span>
+            <span class="text-lg font-bold text-slate-900">1. 빈칸 퀴즈</span>
+            <span class="text-xs px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-semibold">구동사 2~3칸</span>
           </div>
-          <p class="text-xs text-slate-500 mt-1.5">핵심 구동사 위주 2~3개 빈칸을 입력하거나 음성으로 맞춥니다.</p>
+          <p class="text-sm text-slate-500 mt-2">핵심 구동사 위주 2~3개 빈칸을 키보드로 입력해 맞춥니다.</p>
         </button>
 
-        <button type="button" data-action="open-view" data-view="flashcard" class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-emerald-400 text-left transition">
+        <button type="button" data-action="open-view" data-view="flashcard" class="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200 hover:border-emerald-400 text-left transition">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-base font-bold text-slate-900">2. 플래시카드</span>
-            <span class="text-xs px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-semibold">한 → 영</span>
+            <span class="text-lg font-bold text-slate-900">2. 플래시카드</span>
+            <span class="text-xs px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-semibold">한 → 영</span>
           </div>
-          <p class="text-xs text-slate-500 mt-1.5">앞면 한국어 뜻을 보고 뒤집어 영어 문장과 음성을 확인합니다.</p>
+          <p class="text-sm text-slate-500 mt-2">앞면 한국어 뜻을 보고 뒤집어 영어 문장과 음성을 확인합니다.</p>
         </button>
 
-        <button type="button" data-action="open-view" data-view="review" class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-rose-400 text-left transition">
+        <button type="button" data-action="open-view" data-view="review" class="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200 hover:border-rose-400 text-left transition">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-base font-bold text-slate-900">3. 오답 복습</span>
-            <span id="home-review-badge" class="text-xs px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 font-semibold">0문제</span>
+            <span class="text-lg font-bold text-slate-900">3. 오답 복습</span>
+            <span id="home-review-badge" class="text-xs px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-semibold">0문제</span>
           </div>
-          <p class="text-xs text-slate-500 mt-1.5">틀린 문장을 우선순위로 다시 풀고 오답 횟수를 줄입니다.</p>
+          <p class="text-sm text-slate-500 mt-2">틀린 문장을 우선순위로 다시 풀고 오답 횟수를 줄입니다.</p>
         </button>
 
-        <button type="button" data-action="open-view" data-view="sentences" class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-slate-400 text-left transition">
+        <button type="button" data-action="open-view" data-view="sentences" class="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200 hover:border-slate-400 text-left transition">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-base font-bold text-slate-900">전체 문장 관리</span>
-            <span class="text-xs px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold">이름변경 · 백업</span>
+            <span class="text-lg font-bold text-slate-900">전체 문장 관리</span>
+            <span class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">이름변경 · 백업</span>
           </div>
-          <p class="text-xs text-slate-500 mt-1.5">유튜브 버전 이름 변경, 삭제, JSON 백업 및 복원</p>
+          <p class="text-sm text-slate-500 mt-2">유튜브 버전 이름 변경, 삭제, JSON 백업 및 복원</p>
         </button>
       </div>
     </section>
 
     <!-- 1. 빈칸 퀴즈 -->
-    <section id="view-blank" class="hidden space-y-3.5">
+    <section id="view-blank" class="hidden space-y-4">
       <div class="flex items-center justify-between gap-2">
-        <button type="button" data-action="go-home" class="text-xs font-semibold text-slate-600 hover:text-slate-900 shrink-0">← 홈으로</button>
-        <span class="text-sm font-bold text-slate-900 truncate">빈칸 퀴즈</span>
-        <span id="blank-progress" class="text-xs font-semibold text-slate-500 shrink-0">0 / 0</span>
+        <button type="button" data-action="go-home" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-slate-700 hover:text-slate-900 shrink-0">← 홈</button>
+        <span class="text-base font-bold text-slate-900 truncate">빈칸 퀴즈</span>
+        <span id="blank-progress" class="text-sm font-semibold text-slate-500 shrink-0">0 / 0</span>
       </div>
 
-      <div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2">
-        <label for="blank-source-select" class="text-xs font-semibold text-slate-600 shrink-0">유튜브 버전</label>
-        <select id="blank-source-select" data-source-selector="blank" class="min-w-0 flex-1 max-w-[240px] rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800"></select>
+      <div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+        <label for="blank-source-select" class="text-sm font-semibold text-slate-700 shrink-0">유튜브 버전</label>
+        <select id="blank-source-select" data-source-selector="blank" class="min-w-0 flex-1 max-w-[260px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm font-semibold text-slate-800"></select>
       </div>
 
-      <div id="blank-empty" class="hidden bg-white border border-slate-200 rounded-3xl p-8 text-center space-y-3">
-        <p class="text-sm text-slate-600">선택한 출처에 해당하는 문장이 없습니다.</p>
-        <button type="button" data-action="open-view" data-view="sentences" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white">전체 문장으로 이동</button>
+      <div id="blank-empty" class="hidden bg-white border border-slate-200 rounded-3xl p-8 text-center space-y-4">
+        <p class="text-base text-slate-600">선택한 출처에 해당하는 문장이 없습니다.</p>
+        <button type="button" data-action="open-view" data-view="sentences" class="px-5 py-3 rounded-2xl text-sm font-semibold bg-slate-900 text-white">전체 문장으로 이동</button>
       </div>
 
-      <div id="blank-card" class="bg-white border border-slate-200 rounded-3xl p-4 sm:p-6 space-y-4">
-        <div class="flex items-center justify-between gap-2 text-xs">
-          <span id="blank-source" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold truncate max-w-[160px]">출처</span>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" data-action="toggle-gender-quick" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
+      <div id="blank-card" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="blank-source" class="px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold truncate max-w-[180px]">출처</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" data-action="toggle-gender-quick" class="px-3.5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold">
               <span id="quick-gender-blank">남성</span>
             </button>
-            <button type="button" data-action="speak-blank" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold">🔊 듣기</button>
+            <button type="button" data-action="speak-blank" class="px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-base font-bold shadow-xs">🔊 듣기</button>
           </div>
         </div>
 
-        <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-2.5">
-          <p id="blank-ko" class="text-sm sm:text-base font-bold text-slate-900 leading-snug"></p>
-          <div id="blank-sentence" class="text-sm sm:text-base leading-8 flex flex-wrap items-center gap-x-1.5 gap-y-2"></div>
+        <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 space-y-3">
+          <p id="blank-ko" class="text-base sm:text-lg font-bold text-slate-900 leading-snug"></p>
+          <div id="blank-sentence" class="text-base sm:text-lg leading-9 flex flex-wrap items-center gap-x-2 gap-y-2.5"></div>
         </div>
 
-        <div id="blank-inputs" class="space-y-2"></div>
+        <div id="blank-inputs" class="space-y-3"></div>
 
-        <div class="flex items-center gap-2 pt-1">
-          <button type="button" data-action="check-blank" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">채점하기</button>
-          <button type="button" data-action="next-blank" class="flex-1 sm:flex-initial sm:ml-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white">다음 문제 →</button>
+        <div class="flex items-center gap-2.5 pt-1">
+          <button type="button" data-action="check-blank" class="flex-1 sm:flex-initial px-6 py-3.5 rounded-2xl text-base font-bold bg-indigo-600 hover:bg-indigo-700 text-white">채점하기</button>
+          <button type="button" data-action="next-blank" class="flex-1 sm:flex-initial sm:ml-auto px-6 py-3.5 rounded-2xl text-base font-bold bg-slate-900 hover:bg-slate-800 text-white">다음 문제 →</button>
         </div>
 
-        <div id="blank-feedback" class="hidden p-3.5 rounded-2xl border text-xs sm:text-sm space-y-1"></div>
+        <div id="blank-feedback" class="hidden p-4 rounded-2xl border text-sm space-y-1.5"></div>
       </div>
     </section>
 
     <!-- 2. 플래시카드 -->
-    <section id="view-flashcard" class="hidden space-y-3.5">
+    <section id="view-flashcard" class="hidden space-y-4">
       <div class="flex items-center justify-between gap-2">
-        <button type="button" data-action="go-home" class="text-xs font-semibold text-slate-600 hover:text-slate-900 shrink-0">← 홈으로</button>
-        <span class="text-sm font-bold text-slate-900">플래시카드 (한 → 영)</span>
-        <span id="flash-progress" class="text-xs font-semibold text-slate-500 shrink-0">0 / 0</span>
+        <button type="button" data-action="go-home" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-slate-700 hover:text-slate-900 shrink-0">← 홈</button>
+        <span class="text-base font-bold text-slate-900">플래시카드 (한 → 영)</span>
+        <span id="flash-progress" class="text-sm font-semibold text-slate-500 shrink-0">0 / 0</span>
       </div>
 
-      <div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2">
-        <label for="flash-source-select" class="text-xs font-semibold text-slate-600 shrink-0">유튜브 버전</label>
-        <select id="flash-source-select" data-source-selector="flash" class="min-w-0 flex-1 max-w-[240px] rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800"></select>
+      <div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+        <label for="flash-source-select" class="text-sm font-semibold text-slate-700 shrink-0">유튜브 버전</label>
+        <select id="flash-source-select" data-source-selector="flash" class="min-w-0 flex-1 max-w-[260px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm font-semibold text-slate-800"></select>
       </div>
 
-      <div id="flash-empty" class="hidden bg-white border border-slate-200 rounded-3xl p-8 text-center space-y-3">
-        <p class="text-sm text-slate-600">선택한 출처에 해당하는 문장이 없습니다.</p>
-        <button type="button" data-action="open-view" data-view="sentences" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white">전체 문장으로 이동</button>
+      <div id="flash-empty" class="hidden bg-white border border-slate-200 rounded-3xl p-8 text-center space-y-4">
+        <p class="text-base text-slate-600">선택한 출처에 해당하는 문장이 없습니다.</p>
+        <button type="button" data-action="open-view" data-view="sentences" class="px-5 py-3 rounded-2xl text-sm font-semibold bg-slate-900 text-white">전체 문장으로 이동</button>
       </div>
 
-      <div id="flash-card-wrap" class="space-y-3">
+      <div id="flash-card-wrap" class="space-y-3.5">
         <div class="card-3d cursor-pointer" data-action="flip-flashcard">
-          <div id="flash-inner" class="card-inner relative min-h-[250px]">
-            <div class="card-face absolute inset-0 bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+          <div id="flash-inner" class="card-inner relative min-h-[280px]">
+            <div class="card-face absolute inset-0 bg-white border border-slate-200 rounded-3xl p-6 flex flex-col justify-between">
               <div class="flex items-center justify-between text-xs text-slate-400 gap-2">
                 <span id="flash-source" class="truncate">출처</span>
                 <span class="shrink-0">앞면 · 탭하여 뒤집기</span>
               </div>
-              <p id="flash-ko" class="text-lg sm:text-2xl font-bold text-slate-900 text-center leading-snug px-2"></p>
+              <p id="flash-ko" class="text-xl sm:text-2xl font-bold text-slate-900 text-center leading-snug px-2"></p>
               <div class="text-center text-xs text-slate-400">영어로 먼저 말해본 뒤 뒤집어 보세요</div>
             </div>
 
-            <div class="card-face card-back absolute inset-0 bg-slate-900 text-white rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+            <div class="card-face card-back absolute inset-0 bg-slate-900 text-white rounded-3xl p-6 flex flex-col justify-between">
               <div class="flex items-center justify-between text-xs text-slate-300 gap-2">
-                <span class="truncate">뒷면 · <span id="flash-voice-badge">남성 · 1.3x</span></span>
-                <button type="button" data-action="speak-flash" class="px-3 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold shrink-0">🔊 듣기</button>
+                <span class="truncate">뒷면 · <span id="flash-voice-badge">미국 남성 · 1.3x</span></span>
+                <button type="button" data-action="speak-flash" class="px-4 py-2.5 rounded-2xl bg-blue-500 hover:bg-blue-400 text-white text-sm font-bold shrink-0">🔊 듣기</button>
               </div>
-              <div class="text-center space-y-2 px-2">
-                <p id="flash-en" class="text-base sm:text-xl font-bold leading-snug"></p>
-                <p id="flash-ko-back" class="text-xs sm:text-sm text-slate-300"></p>
+              <div class="text-center space-y-2.5 px-2">
+                <p id="flash-en" class="text-lg sm:text-2xl font-bold leading-snug"></p>
+                <p id="flash-ko-back" class="text-sm text-slate-300"></p>
               </div>
               <div class="text-center text-xs text-slate-400">탭하여 앞면으로 돌아가기</div>
             </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-2">
-          <button type="button" data-action="flash-wrong" class="py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">헷갈림</button>
-          <button type="button" data-action="flash-master" class="py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200">암기 완료</button>
-          <button type="button" data-action="next-flash" class="py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white">다음 →</button>
+        <div class="grid grid-cols-3 gap-2.5">
+          <button type="button" data-action="flash-wrong" class="py-3.5 rounded-2xl text-sm sm:text-base font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">헷갈림</button>
+          <button type="button" data-action="flash-master" class="py-3.5 rounded-2xl text-sm sm:text-base font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200">암기 완료</button>
+          <button type="button" data-action="next-flash" class="py-3.5 rounded-2xl text-sm sm:text-base font-bold bg-slate-900 hover:bg-slate-800 text-white">다음 →</button>
         </div>
       </div>
     </section>
 
     <!-- 3. 오답 복습 -->
-    <section id="view-review" class="hidden space-y-3.5">
+    <section id="view-review" class="hidden space-y-4">
       <div class="flex items-center justify-between gap-2">
-        <button type="button" data-action="go-home" class="text-xs font-semibold text-slate-600 hover:text-slate-900 shrink-0">← 홈으로</button>
-        <span class="text-sm font-bold text-slate-900">오답 복습</span>
-        <span id="review-progress" class="text-xs font-semibold text-slate-500 shrink-0">0 / 0</span>
+        <button type="button" data-action="go-home" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-slate-700 hover:text-slate-900 shrink-0">← 홈</button>
+        <span class="text-base font-bold text-slate-900">오답 복습</span>
+        <span id="review-progress" class="text-sm font-semibold text-slate-500 shrink-0">0 / 0</span>
       </div>
 
-      <div id="review-empty" class="hidden bg-white border border-slate-200 rounded-3xl p-8 text-center space-y-3">
-        <p class="text-sm text-slate-600">아직 오답으로 기록된 문장이 없습니다.</p>
-        <button type="button" data-action="open-view" data-view="blank" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white">빈칸 퀴즈로 이동</button>
+      <div id="review-empty" class="hidden bg-white border border-slate-200 rounded-3xl p-8 text-center space-y-4">
+        <p class="text-base text-slate-600">아직 오답으로 기록된 문장이 없습니다.</p>
+        <button type="button" data-action="open-view" data-view="blank" class="px-5 py-3 rounded-2xl text-sm font-semibold bg-indigo-600 text-white">빈칸 퀴즈로 이동</button>
       </div>
 
-      <div id="review-card" class="bg-white border border-slate-200 rounded-3xl p-4 sm:p-6 space-y-4">
-        <div class="flex items-center justify-between gap-2 text-xs">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span id="review-source" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold truncate">출처</span>
-            <span id="review-wrong-count" class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 font-semibold shrink-0">오답 0회</span>
+      <div id="review-card" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="review-source" class="px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold truncate">출처</span>
+            <span id="review-wrong-count" class="px-3 py-1.5 rounded-full bg-rose-50 text-rose-700 text-xs font-semibold shrink-0">오답 0회</span>
           </div>
-          <button type="button" data-action="speak-review" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold shrink-0">🔊 듣기</button>
+          <button type="button" data-action="speak-review" class="px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-base font-bold shrink-0">🔊 듣기</button>
         </div>
 
-        <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-2.5">
-          <p id="review-ko" class="text-sm sm:text-base font-bold text-slate-900 leading-snug"></p>
-          <div id="review-sentence" class="text-sm sm:text-base leading-8 flex flex-wrap items-center gap-x-1.5 gap-y-2"></div>
+        <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 space-y-3">
+          <p id="review-ko" class="text-base sm:text-lg font-bold text-slate-900 leading-snug"></p>
+          <div id="review-sentence" class="text-base sm:text-lg leading-9 flex flex-wrap items-center gap-x-2 gap-y-2.5"></div>
         </div>
 
-        <div id="review-inputs" class="space-y-2"></div>
+        <div id="review-inputs" class="space-y-3"></div>
 
-        <div class="flex items-center gap-2 pt-1">
-          <button type="button" data-action="check-review" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white">채점하기</button>
-          <button type="button" data-action="next-review" class="flex-1 sm:flex-initial sm:ml-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white">다음 오답 →</button>
+        <div class="flex items-center gap-2.5 pt-1">
+          <button type="button" data-action="check-review" class="flex-1 sm:flex-initial px-6 py-3.5 rounded-2xl text-base font-bold bg-rose-600 hover:bg-rose-700 text-white">채점하기</button>
+          <button type="button" data-action="next-review" class="flex-1 sm:flex-initial sm:ml-auto px-6 py-3.5 rounded-2xl text-base font-bold bg-slate-900 hover:bg-slate-800 text-white">다음 오답 →</button>
         </div>
 
-        <div id="review-feedback" class="hidden p-3.5 rounded-2xl border text-xs sm:text-sm space-y-1"></div>
+        <div id="review-feedback" class="hidden p-4 rounded-2xl border text-sm space-y-1.5"></div>
       </div>
     </section>
 
     <!-- 전체 문장 관리 -->
-    <section id="view-sentences" class="hidden space-y-3.5">
+    <section id="view-sentences" class="hidden space-y-4">
       <div class="flex items-center justify-between gap-2">
-        <button type="button" data-action="go-home" class="text-xs font-semibold text-slate-600 hover:text-slate-900">← 홈으로</button>
-        <span class="text-sm font-bold text-slate-900">전체 문장 관리</span>
-        <span id="sentences-total-label" class="text-xs font-semibold text-slate-500">0개</span>
+        <button type="button" data-action="go-home" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-slate-700 hover:text-slate-900">← 홈</button>
+        <span class="text-base font-bold text-slate-900">전체 문장 관리</span>
+        <span id="sentences-total-label" class="text-sm font-semibold text-slate-500">0개</span>
       </div>
 
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3.5">
         <div class="flex flex-wrap gap-2">
-          <button type="button" data-action="open-add-modal" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white">+ 문장 추가</button>
-          <button type="button" data-action="open-yt-modal" class="px-3 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">+ 유튜브 추가</button>
-          <button type="button" data-action="export-json" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">JSON 백업</button>
-          <label class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
+          <button type="button" data-action="open-add-modal" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-white">+ 문장 추가</button>
+          <button type="button" data-action="open-yt-modal" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 text-white">+ 유튜브 추가</button>
+          <button type="button" data-action="export-json" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">JSON 백업</button>
+          <label class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
             JSON 복원
             <input id="import-json-input" type="file" accept="application/json" class="hidden" />
           </label>
-          <button type="button" data-action="delete-all" class="ml-auto px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">전체 삭제</button>
+          <button type="button" data-action="delete-all" class="ml-auto px-4 py-2.5 rounded-xl text-sm font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">전체 삭제</button>
         </div>
-        <div id="source-chips" class="flex flex-wrap gap-1.5"></div>
+        <div id="source-chips" class="flex flex-wrap gap-2"></div>
       </div>
 
-      <div id="sentences-list" class="space-y-2"></div>
+      <div id="sentences-list" class="space-y-2.5"></div>
     </section>
   </main>
 
   <footer class="max-w-3xl w-full mx-auto px-4 py-5 text-center text-xs text-slate-400">
-    유튜브 영어 마스터 v1.8 · 로컬 저장소(yt_eng_master_v1_8)
+    유튜브 영어 마스터 v1.9 · 미국 영어(en-US) TTS · 로컬 저장소(yt_eng_master_v1_9)
   </footer>
 
   <!-- 모달들 -->
   <div id="modal-add" class="hidden fixed inset-0 z-50 bg-slate-950/50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-5 space-y-3 shadow-xl">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 space-y-3.5 shadow-xl">
       <div class="flex items-center justify-between">
-        <h2 id="add-modal-title" class="text-base font-bold text-slate-900">문장 추가</h2>
-        <button type="button" data-action="close-modals" class="text-slate-400 hover:text-slate-700 text-lg font-bold">×</button>
+        <h2 id="add-modal-title" class="text-lg font-bold text-slate-900">문장 추가</h2>
+        <button type="button" data-action="close-modals" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none">×</button>
       </div>
       <input id="edit-sentence-id" type="hidden" />
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1">출처 (비우면 수동입력 v1, v2...)</label>
-        <input id="add-source-input" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        <input id="add-source-input" type="text" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1">한 줄에 하나씩 "영어 문장 | 한국어 해석"</label>
-        <textarea id="add-bulk-input" rows="6" class="w-full rounded-xl border border-slate-300 p-3 text-sm"></textarea>
+        <textarea id="add-bulk-input" rows="6" class="w-full rounded-xl border border-slate-300 p-3.5 text-sm"></textarea>
       </div>
       <div class="flex justify-end gap-2 pt-1">
-        <button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">취소</button>
-        <button type="button" data-action="save-manual-sentences" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white">저장</button>
+        <button type="button" data-action="close-modals" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700">취소</button>
+        <button type="button" data-action="save-manual-sentences" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-white">저장</button>
       </div>
     </div>
   </div>
 
   <div id="modal-yt" class="hidden fixed inset-0 z-50 bg-slate-950/50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-5 space-y-3 shadow-xl">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 space-y-3.5 shadow-xl">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold text-slate-900">유튜브 문장 추가</h2>
-        <button type="button" data-action="close-modals" class="text-slate-400 hover:text-slate-700 text-lg font-bold">×</button>
+        <h2 class="text-lg font-bold text-slate-900">유튜브 문장 추가</h2>
+        <button type="button" data-action="close-modals" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none">×</button>
       </div>
       <div class="flex gap-2">
-        <input id="yt-url-input" type="text" placeholder="유튜브 링크" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-        <button type="button" data-action="yt-fetch-meta" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 shrink-0">확인</button>
+        <input id="yt-url-input" type="text" placeholder="유튜브 링크" class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+        <button type="button" data-action="yt-fetch-meta" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 shrink-0">확인</button>
       </div>
       <div>
         <label for="yt-custom-name-input" class="block text-xs font-semibold text-slate-600 mb-1">표시 이름 (선택)</label>
-        <input id="yt-custom-name-input" type="text" placeholder="예: 쉐도잉 1강" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        <input id="yt-custom-name-input" type="text" placeholder="예: 쉐도잉 1강" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
       </div>
       <div class="flex items-center justify-between text-xs text-slate-500">
         <span id="yt-source-preview">출처 자동 배정: 유튜브 v1</span>
@@ -348,27 +342,27 @@
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1">영어 문장 | 한국어 해석</label>
-        <textarea id="yt-lines-input" rows="5" class="w-full rounded-xl border border-slate-300 p-3 text-sm"></textarea>
+        <textarea id="yt-lines-input" rows="5" class="w-full rounded-xl border border-slate-300 p-3.5 text-sm"></textarea>
       </div>
       <div class="flex justify-end gap-2 pt-1">
-        <button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">취소</button>
-        <button type="button" data-action="save-yt-sentences" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">등록하기</button>
+        <button type="button" data-action="close-modals" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700">취소</button>
+        <button type="button" data-action="save-yt-sentences" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 text-white">등록하기</button>
       </div>
     </div>
   </div>
 
   <div id="modal-rename-source" class="hidden fixed inset-0 z-50 bg-slate-950/50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-3 shadow-xl">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-xl">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold text-slate-900">유튜브/출처 이름 변경</h2>
-        <button type="button" data-action="close-modals" class="text-slate-400 hover:text-slate-700 text-lg font-bold">×</button>
+        <h2 class="text-lg font-bold text-slate-900">유튜브/출처 이름 변경</h2>
+        <button type="button" data-action="close-modals" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none">×</button>
       </div>
       <input id="rename-source-old" type="hidden" />
-      <p class="text-xs text-slate-500">현재 이름: <strong id="rename-source-old-label" class="text-slate-800"></strong></p>
-      <input id="rename-source-new" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+      <p class="text-sm text-slate-500">현재 이름: <strong id="rename-source-old-label" class="text-slate-800"></strong></p>
+      <input id="rename-source-new" type="text" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
       <div class="flex justify-end gap-2 pt-1">
-        <button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">취소</button>
-        <button type="button" data-action="confirm-rename-source" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">변경 저장</button>
+        <button type="button" data-action="close-modals" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700">취소</button>
+        <button type="button" data-action="confirm-rename-source" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 text-white">변경 저장</button>
       </div>
     </div>
   </div>
@@ -376,32 +370,32 @@
   <div id="modal-voice" class="hidden fixed inset-0 z-50 bg-slate-950/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-xl">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold text-slate-900">영어 발음(TTS) 설정</h2>
-        <button type="button" data-action="close-modals" class="text-slate-400 hover:text-slate-700 text-lg font-bold">×</button>
+        <h2 class="text-lg font-bold text-slate-900">미국 영어(en-US) TTS 설정</h2>
+        <button type="button" data-action="close-modals" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none">×</button>
       </div>
       <div class="space-y-1.5">
-        <label class="block text-xs font-semibold text-slate-600">성별 프리셋</label>
+        <label class="block text-xs font-semibold text-slate-600">성별 프리셋 (미국 영어 전용)</label>
         <div class="grid grid-cols-3 gap-2">
-          <button type="button" data-action="set-voice-gender" data-gender="male" class="py-2 rounded-xl text-xs font-semibold border border-slate-300">남성 발음</button>
-          <button type="button" data-action="set-voice-gender" data-gender="female" class="py-2 rounded-xl text-xs font-semibold border border-slate-300">여성 발음</button>
-          <button type="button" data-action="set-voice-gender" data-gender="auto" class="py-2 rounded-xl text-xs font-semibold border border-slate-300">자동</button>
+          <button type="button" data-action="set-voice-gender" data-gender="male" class="py-2.5 rounded-xl text-sm font-semibold border border-slate-300">남성</button>
+          <button type="button" data-action="set-voice-gender" data-gender="female" class="py-2.5 rounded-xl text-sm font-semibold border border-slate-300">여성</button>
+          <button type="button" data-action="set-voice-gender" data-gender="auto" class="py-2.5 rounded-xl text-sm font-semibold border border-slate-300">자동</button>
         </div>
       </div>
       <div class="space-y-1.5">
-        <label for="voice-uri-select" class="block text-xs font-semibold text-slate-600">기기 음성 직접 선택</label>
-        <select id="voice-uri-select" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-800"></select>
+        <label for="voice-uri-select" class="block text-xs font-semibold text-slate-600">미국 영어 음성 직접 선택 (en-US)</label>
+        <select id="voice-uri-select" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800"></select>
       </div>
       <div class="space-y-1.5">
-        <div class="flex items-center justify-between text-xs font-semibold text-slate-600">
+        <div class="flex items-center justify-between text-sm font-semibold text-slate-600">
           <label for="voice-rate-range">재생 속도 (기본 1.3배속)</label>
           <span id="voice-rate-value" class="text-blue-700 font-bold">1.3x</span>
         </div>
         <input id="voice-rate-range" type="range" min="0.8" max="1.8" step="0.1" value="1.3" class="w-full" />
       </div>
-      <p id="voice-matched-info" class="text-xs text-slate-500">감지된 음성: 확인 중...</p>
+      <p id="voice-matched-info" class="text-xs text-slate-500">감지된 미국 영어 음성: 확인 중...</p>
       <div class="flex items-center justify-between pt-1">
-        <button type="button" data-action="test-voice" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">🔊 샘플 듣기</button>
-        <button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white">확인</button>
+        <button type="button" data-action="test-voice" class="px-5 py-3 rounded-2xl text-sm font-bold bg-blue-600 text-white">🔊 샘플 듣기</button>
+        <button type="button" data-action="close-modals" class="px-5 py-3 rounded-2xl text-sm font-bold bg-slate-900 text-white">확인</button>
       </div>
     </div>
   </div>
@@ -410,8 +404,8 @@
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'yt_eng_master_v1_8';
-      const LEGACY_KEYS = ['yt_eng_master_v1_7', 'yt_eng_master_v1_6', 'yt_eng_master_v1_5', 'yt_eng_master_v1_4'];
+      const STORAGE_KEY = 'yt_eng_master_v1_9';
+      const LEGACY_KEYS = ['yt_eng_master_v1_8', 'yt_eng_master_v1_7', 'yt_eng_master_v1_6', 'yt_eng_master_v1_5', 'yt_eng_master_v1_4'];
       const PHRASAL_VERBS = [
         'cut back on', 'put up with', 'get along with', 'come up with', 'make up for',
         'look forward to', 'keep up with', 'get away with', 'check up on', 'walk away from',
@@ -443,8 +437,6 @@
         voiceGender: 'male',
         voiceRate: 1.3,
         preferredVoiceURI: '',
-        recognition: null,
-        activeSttBtn: null,
         voicesCache: [],
         ttsToken: 0
       };
@@ -461,17 +453,6 @@
       window.onerror = function (message) {
         showError('오류가 발생했습니다: ' + message);
       };
-
-      function stopStt() {
-        if (state.recognition) {
-          try { state.recognition.onend = null; state.recognition.stop(); } catch (_) {}
-          state.recognition = null;
-        }
-        if (state.activeSttBtn) {
-          state.activeSttBtn.classList.remove('listening-pulse');
-          state.activeSttBtn = null;
-        }
-      }
 
       function loadState() {
         let raw = localStorage.getItem(STORAGE_KEY);
@@ -512,9 +493,17 @@
       function uid() {
         return 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
       }
+
+      // 어퍼스트로피(', ’)는 무시하고 비교
       function normalizeText(s) {
-        return (s || '').toLowerCase().replace(/[^a-z0-9'\s]/g, ' ').replace(/\s+/g, ' ').trim();
+        return (s || '')
+          .toLowerCase()
+          .replace(/['’`´]/g, '')
+          .replace(/[^a-z0-9\s]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
       }
+
       function escapeHtml(str) {
         return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
       }
@@ -535,35 +524,49 @@
         const list = window.speechSynthesis.getVoices();
         if (list && list.length) state.voicesCache = list;
       }
-      function getEnglishVoices() {
+
+      // 미국 영어(en-US) 음성만 필터링
+      function getUsEnglishVoices() {
         refreshVoices();
-        return (state.voicesCache || []).filter(v => /^en(-|_|$)/i.test(v.lang));
+        const all = state.voicesCache || [];
+        return all.filter(v => /^en[-_]us$/i.test(v.lang));
       }
-      function pickEnglishVoice() {
-        const enVoices = getEnglishVoices();
-        if (!enVoices.length) return { voice: null, fallbackPitch: state.voiceGender === 'male' ? 0.86 : 1.02 };
-        if (state.preferredVoiceURI) {
-          const exact = enVoices.find(v => v.voiceURI === state.preferredVoiceURI);
-          if (exact) return { voice: exact, fallbackPitch: state.voiceGender === 'male' ? 0.94 : 1.02 };
+
+      function pickUsVoice() {
+        const usVoices = getUsEnglishVoices();
+        if (!usVoices.length) {
+          return { voice: null, fallbackPitch: state.voiceGender === 'male' ? 0.84 : 1.02 };
         }
-        const maleKw = ['male', 'daniel', 'alex', 'fred', 'david', 'mark', 'guy', 'aaron', 'arthur', 'george', 'ryan', 'thomas', 'matthew', 'james', 'oliver', 'liam', 'evan', 'nathan'];
-        const femaleKw = ['female', 'samantha', 'victoria', 'karen', 'moira', 'fiona', 'zira', 'jenny', 'aria', 'allison', 'ava', 'susan'];
+        if (state.preferredVoiceURI) {
+          const exact = usVoices.find(v => v.voiceURI === state.preferredVoiceURI);
+          if (exact) {
+            return { voice: exact, fallbackPitch: state.voiceGender === 'male' ? 0.92 : (state.voiceGender === 'female' ? 1.02 : 0.96) };
+          }
+        }
+        const maleKw = [
+          'male', 'david', 'mark', 'guy', 'ryan', 'christopher', 'eric', 'andrew', 'brian',
+          'alex', 'fred', 'aaron', 'evan', 'nathan', 'reed', 'rocko', 'eddy', 'grandpa',
+          'matthew', 'james', 'joshua', 'john', 'kevin', 'michael', 'paul', 'tom'
+        ];
+        const femaleKw = [
+          'female', 'samantha', 'victoria', 'zira', 'jenny', 'aria', 'allison', 'ava',
+          'susan', 'michelle', 'kathy', 'shelley', 'sandy', 'grandma', 'emily', 'emma', 'google us english'
+        ];
         const score = (v, kw) => {
           const n = (v.name || '').toLowerCase();
           let s = kw.some(k => n.includes(k)) ? 100 : 0;
-          if (/en-us/i.test(v.lang)) s += 15;
           if (['natural', 'neural', 'enhanced', 'premium', 'google', 'siri'].some(w => n.includes(w))) s += 20;
           return s;
         };
         if (state.voiceGender === 'male') {
-          const best = enVoices.map(v => ({ v, s: score(v, maleKw) })).sort((a, b) => b.s - a.s)[0];
-          return best && best.s >= 100 ? { voice: best.v, fallbackPitch: 0.94 } : { voice: enVoices[0], fallbackPitch: 0.86 };
+          const best = usVoices.map(v => ({ v, s: score(v, maleKw) })).sort((a, b) => b.s - a.s)[0];
+          return best && best.s >= 100 ? { voice: best.v, fallbackPitch: 0.92 } : { voice: usVoices[0], fallbackPitch: 0.82 };
         }
         if (state.voiceGender === 'female') {
-          const best = enVoices.map(v => ({ v, s: score(v, femaleKw) })).sort((a, b) => b.s - a.s)[0];
-          return { voice: (best && best.v) || enVoices[0], fallbackPitch: 1.03 };
+          const best = usVoices.map(v => ({ v, s: score(v, femaleKw) })).sort((a, b) => b.s - a.s)[0];
+          return { voice: (best && best.v) || usVoices[0], fallbackPitch: 1.03 };
         }
-        return { voice: enVoices[0], fallbackPitch: 0.96 };
+        return { voice: usVoices[0], fallbackPitch: 0.96 };
       }
 
       function speak(text) {
@@ -572,11 +575,11 @@
         const token = state.ttsToken;
         window.speechSynthesis.cancel();
         const phrases = (String(text).match(/[^.!?;:]+[.!?;:]*/g) || [String(text)]).map(s => s.trim()).filter(Boolean);
-        const picked = pickEnglishVoice();
+        const picked = pickUsVoice();
         const baseRate = Math.max(0.8, Math.min(1.8, Number(state.voiceRate) || 1.3));
         phrases.forEach((phrase) => {
           const u = new SpeechSynthesisUtterance(phrase);
-          u.lang = (picked.voice && picked.voice.lang) || 'en-US';
+          u.lang = 'en-US';
           if (picked.voice) u.voice = picked.voice;
           const isEnding = /[.!?]$/.test(phrase);
           u.rate = isEnding ? Math.max(0.8, baseRate * 0.95) : baseRate;
@@ -589,29 +592,30 @@
       function populateVoiceSelect() {
         const sel = document.getElementById('voice-uri-select');
         if (!sel) return;
-        const enVoices = getEnglishVoices();
-        sel.innerHTML = ['<option value="">자동 추천 (성별 프리셋 기준)</option>'].concat(
-          enVoices.map(v => '<option value="' + escapeAttr(v.voiceURI) + '">' + escapeHtml(v.name) + ' (' + escapeHtml(v.lang) + ')</option>')
+        const usVoices = getUsEnglishVoices();
+        sel.innerHTML = ['<option value="">미국 영어 자동 추천 (성별 기준)</option>'].concat(
+          usVoices.map(v => '<option value="' + escapeAttr(v.voiceURI) + '">' + escapeHtml(v.name) + ' (en-US)</option>')
         ).join('');
-        sel.value = enVoices.some(v => v.voiceURI === state.preferredVoiceURI) ? state.preferredVoiceURI : '';
+        sel.value = usVoices.some(v => v.voiceURI === state.preferredVoiceURI) ? state.preferredVoiceURI : '';
       }
 
       function syncVoiceUI() {
-        const genderText = state.voiceGender === 'male' ? '남성' : (state.voiceGender === 'female' ? '여성' : '자동');
+        const genderText = state.voiceGender === 'male' ? '미국 남성' : (state.voiceGender === 'female' ? '미국 여성' : '미국 자동');
+        const shortGender = state.voiceGender === 'male' ? '남성' : (state.voiceGender === 'female' ? '여성' : '자동');
         const rateText = (state.voiceRate || 1.3).toFixed(1) + 'x';
         document.getElementById('home-voice-label').textContent = genderText + ' · ' + rateText;
-        document.getElementById('quick-gender-blank').textContent = genderText;
+        document.getElementById('quick-gender-blank').textContent = shortGender;
         document.getElementById('flash-voice-badge').textContent = genderText + ' · ' + rateText;
         document.getElementById('voice-rate-range').value = String(state.voiceRate);
         document.getElementById('voice-rate-value').textContent = rateText;
         populateVoiceSelect();
-        const picked = pickEnglishVoice();
+        const picked = pickUsVoice();
         document.getElementById('voice-matched-info').textContent = picked.voice
-          ? '적용 음성: ' + picked.voice.name + ' (' + picked.voice.lang + ')'
-          : '영어 전용 음성을 찾지 못해 피치 보정으로 재생됩니다.';
+          ? '적용 음성: ' + picked.voice.name + ' (en-US)'
+          : '기기에 en-US 전용 음성이 없어 en-US 기본 피치 보정으로 재생됩니다.';
         document.querySelectorAll('[data-gender]').forEach(btn => {
           const active = btn.dataset.gender === state.voiceGender;
-          btn.className = 'py-2 rounded-xl text-xs font-semibold border ' + (active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300');
+          btn.className = 'py-2.5 rounded-xl text-sm font-semibold border ' + (active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300');
         });
       }
 
@@ -678,7 +682,6 @@
       }
 
       function switchView(viewName) {
-        stopStt();
         state.view = viewName;
         const map = { home: 'view-home', blank: 'view-blank', flashcard: 'view-flashcard', review: 'view-review', sentences: 'view-sentences' };
         Object.values(map).forEach(id => document.getElementById(id).classList.add('hidden'));
@@ -692,7 +695,6 @@
       }
 
       function initBlankQueue() {
-        stopStt();
         state.blankQueue = shuffle(getFilteredBySource(state.blankSource));
         state.blankIndex = 0;
         const empty = !state.blankQueue.length;
@@ -703,7 +705,6 @@
       }
 
       function renderBlankItem() {
-        stopStt();
         const item = state.blankQueue[state.blankIndex];
         if (!item) return;
         document.getElementById('blank-progress').textContent = (state.blankIndex + 1) + ' / ' + state.blankQueue.length;
@@ -717,10 +718,9 @@
           return hit ? '<span class="blank-slot" data-slot-num="' + hit.num + '">[' + hit.num + '] ____</span>' : '<span>' + escapeHtml(tok) + '</span>';
         }).join(' ');
         document.getElementById('blank-inputs').innerHTML = targets.map(t => (
-          '<div class="flex flex-wrap sm:flex-nowrap items-center gap-2 min-w-0">' +
-            '<span class="text-xs font-bold text-indigo-700 w-12 shrink-0">빈칸 ' + t.num + '</span>' +
-            '<input data-blank-num="' + t.num + '" type="text" autocomplete="off" autocapitalize="none" placeholder="구동사/단어 입력" class="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />' +
-            '<button type="button" data-action="stt-blank" data-blank-num="' + t.num + '" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 shrink-0">🎤 말하기</button>' +
+          '<div class="flex items-center gap-2.5 min-w-0">' +
+            '<span class="text-sm font-bold text-indigo-700 w-14 shrink-0">빈칸 ' + t.num + '</span>' +
+            '<input data-blank-num="' + t.num + '" type="text" autocomplete="off" autocapitalize="none" placeholder="구동사/단어 입력" class="min-w-0 flex-1 rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base focus:border-indigo-500 focus:outline-none" />' +
           '</div>'
         )).join('');
       }
@@ -750,8 +750,8 @@
         }
         saveState();
         const fb = document.getElementById('blank-feedback');
-        fb.className = 'p-3.5 rounded-2xl border text-xs sm:text-sm space-y-1 ' + (allOk ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900');
-        fb.innerHTML = '<div class="font-bold">' + (allOk ? '모두 정답입니다!' : '일부 빈칸이 틀렸습니다.') + '</div><div>' + escapeHtml(details.join(' · ')) + '</div><div class="text-xs opacity-80">전체 문장: ' + escapeHtml(item.en) + '</div>';
+        fb.className = 'p-4 rounded-2xl border text-sm space-y-1.5 ' + (allOk ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900');
+        fb.innerHTML = '<div class="font-bold text-base">' + (allOk ? '모두 정답입니다!' : '일부 빈칸이 틀렸습니다.') + '</div><div>' + escapeHtml(details.join(' · ')) + '</div><div class="text-sm opacity-90">전체 문장: ' + escapeHtml(item.en) + '</div>';
         fb.classList.remove('hidden');
       }
 
@@ -777,7 +777,6 @@
       }
 
       function initReviewQueue() {
-        stopStt();
         state.reviewQueue = state.sentences.filter(s => (s.wrongCount || 0) > 0).sort((a, b) => (b.wrongCount || 0) - (a.wrongCount || 0));
         state.reviewIndex = 0;
         const empty = !state.reviewQueue.length;
@@ -788,7 +787,6 @@
       }
 
       function renderReviewItem() {
-        stopStt();
         const item = state.reviewQueue[state.reviewIndex];
         if (!item) return;
         document.getElementById('review-progress').textContent = (state.reviewIndex + 1) + ' / ' + state.reviewQueue.length;
@@ -803,9 +801,9 @@
           return hit ? '<span class="blank-slot" data-review-slot="' + hit.num + '">[' + hit.num + '] ____</span>' : '<span>' + escapeHtml(tok) + '</span>';
         }).join(' ');
         document.getElementById('review-inputs').innerHTML = targets.map(t => (
-          '<div class="flex items-center gap-2 min-w-0">' +
-            '<span class="text-xs font-bold text-rose-700 w-12 shrink-0">빈칸 ' + t.num + '</span>' +
-            '<input data-review-num="' + t.num + '" type="text" autocomplete="off" autocapitalize="none" placeholder="구동사/단어 입력" class="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />' +
+          '<div class="flex items-center gap-2.5 min-w-0">' +
+            '<span class="text-sm font-bold text-rose-700 w-14 shrink-0">빈칸 ' + t.num + '</span>' +
+            '<input data-review-num="' + t.num + '" type="text" autocomplete="off" autocapitalize="none" placeholder="구동사/단어 입력" class="min-w-0 flex-1 rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base focus:border-rose-500 focus:outline-none" />' +
           '</div>'
         )).join('');
       }
@@ -830,25 +828,9 @@
         if (target) target.wrongCount = allOk ? Math.max(0, (target.wrongCount || 1) - 1) : (target.wrongCount || 0) + 1;
         saveState();
         const fb = document.getElementById('review-feedback');
-        fb.className = 'p-3.5 rounded-2xl border text-xs sm:text-sm space-y-1 ' + (allOk ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900');
-        fb.innerHTML = '<div class="font-bold">' + (allOk ? '복습 성공!' : '다시 확인해 보세요.') + '</div><div>정답 문장: ' + escapeHtml(item.en) + '</div>';
+        fb.className = 'p-4 rounded-2xl border text-sm space-y-1.5 ' + (allOk ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900');
+        fb.innerHTML = '<div class="font-bold text-base">' + (allOk ? '복습 성공!' : '다시 확인해 보세요.') + '</div><div>정답 문장: ' + escapeHtml(item.en) + '</div>';
         fb.classList.remove('hidden');
-      }
-
-      function startStt(inputEl, btnEl) {
-        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRec) { showError('이 브라우저는 음성 인식(STT)을 지원하지 않습니다.'); return; }
-        stopStt();
-        const rec = new SpeechRec();
-        rec.lang = 'en-US';
-        rec.interimResults = false;
-        state.recognition = rec;
-        state.activeSttBtn = btnEl;
-        if (btnEl) btnEl.classList.add('listening-pulse');
-        rec.onresult = (ev) => { inputEl.value = (ev.results[0][0].transcript || '').trim(); };
-        rec.onerror = (ev) => { showError('음성 인식 오류: ' + (ev.error || '다시 시도해 주세요.')); };
-        rec.onend = () => { stopStt(); };
-        rec.start();
       }
 
       function extractVideoId(url) {
@@ -894,12 +876,12 @@
           const active = state.sourceFilter === src;
           const label = src === 'ALL' ? '전체 (' + state.sentences.length + ')' : src;
           if (src === 'ALL') {
-            return '<button type="button" data-action="filter-source" data-source="ALL" class="px-2.5 py-1 rounded-full text-xs font-semibold border ' + (active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300') + '">' + escapeHtml(label) + '</button>';
+            return '<button type="button" data-action="filter-source" data-source="ALL" class="px-3.5 py-1.5 rounded-full text-sm font-semibold border ' + (active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300') + '">' + escapeHtml(label) + '</button>';
           }
           return '<div class="inline-flex items-center rounded-full border overflow-hidden ' + (active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300') + '">' +
-            '<button type="button" data-action="filter-source" data-source="' + escapeAttr(src) + '" class="px-2.5 py-1 text-xs font-semibold">' + escapeHtml(label) + '</button>' +
-            '<button type="button" data-action="open-rename-source" data-source="' + escapeAttr(src) + '" class="px-1.5 py-1 text-[11px] border-l border-current/20">✎</button>' +
-            '<button type="button" data-action="delete-source" data-source="' + escapeAttr(src) + '" class="px-1.5 py-1 text-xs font-bold text-rose-500">×</button>' +
+            '<button type="button" data-action="filter-source" data-source="' + escapeAttr(src) + '" class="px-3.5 py-1.5 text-sm font-semibold">' + escapeHtml(label) + '</button>' +
+            '<button type="button" data-action="open-rename-source" data-source="' + escapeAttr(src) + '" class="px-2.5 py-1.5 text-xs border-l border-current/20">✎</button>' +
+            '<button type="button" data-action="delete-source" data-source="' + escapeAttr(src) + '" class="px-2.5 py-1.5 text-sm font-bold text-rose-500">×</button>' +
           '</div>';
         }).join('');
         const list = state.sourceFilter === 'ALL' ? state.sentences : state.sentences.filter(s => (s.source || '수동입력') === state.sourceFilter);
@@ -910,15 +892,15 @@
           return;
         }
         listEl.innerHTML = list.map(s => (
-          '<div class="bg-white border border-slate-200 rounded-xl p-3.5 flex items-start justify-between gap-3">' +
+          '<div class="bg-white border border-slate-200 rounded-2xl p-4 flex items-start justify-between gap-3">' +
             '<div class="min-w-0 space-y-1">' +
-              '<div class="flex items-center gap-2 text-[11px] text-slate-400"><span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">' + escapeHtml(s.source || '수동입력') + '</span>' + (s.wrongCount ? '<span class="text-rose-600 font-semibold">오답 ' + s.wrongCount + '</span>' : '') + '</div>' +
-              '<p class="text-sm font-bold text-slate-900 break-words">' + escapeHtml(s.en) + '</p>' +
-              '<p class="text-xs text-slate-600 break-words">' + escapeHtml(s.ko) + '</p>' +
+              '<div class="flex items-center gap-2 text-xs text-slate-400"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">' + escapeHtml(s.source || '수동입력') + '</span>' + (s.wrongCount ? '<span class="text-rose-600 font-semibold">오답 ' + s.wrongCount + '</span>' : '') + '</div>' +
+              '<p class="text-base font-bold text-slate-900 break-words">' + escapeHtml(s.en) + '</p>' +
+              '<p class="text-sm text-slate-600 break-words">' + escapeHtml(s.ko) + '</p>' +
             '</div>' +
             '<div class="flex items-center gap-1.5 shrink-0">' +
-              '<button type="button" data-action="edit-sentence" data-id="' + escapeAttr(s.id) + '" class="px-2 py-1 rounded-lg text-xs bg-slate-100 text-slate-700">수정</button>' +
-              '<button type="button" data-action="delete-sentence" data-id="' + escapeAttr(s.id) + '" class="px-2 py-1 rounded-lg text-xs bg-rose-50 text-rose-700">삭제</button>' +
+              '<button type="button" data-action="edit-sentence" data-id="' + escapeAttr(s.id) + '" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">수정</button>' +
+              '<button type="button" data-action="delete-sentence" data-id="' + escapeAttr(s.id) + '" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700">삭제</button>' +
             '</div>' +
           '</div>'
         )).join('');
@@ -1024,10 +1006,9 @@
           state.sourceFilter = state.blankSource = state.flashSource = 'ALL';
           saveState(); populateSourceSelectors(); renderSentencesView();
         } else if (action === 'export-json') {
-          const blob = new Blob([JSON.stringify({ version: '1.8', exportedAt: new Date().toISOString(), sentences: state.sentences, ytSourceMap: state.ytSourceMap, ytCounter: state.ytCounter, manualCounter: state.manualCounter }, null, 2)], { type: 'application/json' });
-          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'youtube-english-master-v1.8-backup.json'; a.click(); URL.revokeObjectURL(a.href);
+          const blob = new Blob([JSON.stringify({ version: '1.9', exportedAt: new Date().toISOString(), sentences: state.sentences, ytSourceMap: state.ytSourceMap, ytCounter: state.ytCounter, manualCounter: state.manualCounter }, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'youtube-english-master-v1.9-backup.json'; a.click(); URL.revokeObjectURL(a.href);
         } else if (action === 'speak-blank') { const it = state.blankQueue[state.blankIndex]; if (it) speak(it.en); }
-        else if (action === 'stt-blank') { const inp = document.querySelector('#view-blank [data-blank-num="' + btn.dataset.blankNum + '"]'); if (inp) startStt(inp, btn); }
         else if (action === 'check-blank') checkBlank();
         else if (action === 'next-blank') { state.blankIndex = (state.blankIndex + 1) % state.blankQueue.length; renderBlankItem(); }
         else if (action === 'flip-flashcard') document.getElementById('flash-inner').classList.toggle('is-flipped');
