@@ -2,2014 +2,1214 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="유튜브 영어 마스터 v1.7" />
-  <title>유튜브 영어 마스터 v1.7</title>
-  <!-- Tailwind CSS CDN -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="유튜브 영어 마스터" />
+  <title>유튜브 영어 마스터 v1.8</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Fonts: Inter & Noto Sans KR -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
   <style>
-    body {
-      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #f8fafc;
-      color: #0f172a;
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+    }
+    html, body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .fade-in { animation: fadeIn 0.2s ease-out; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    /* Flashcard 3D Flip */
-    .perspective { perspective: 1200px; }
-    .flip-inner {
+    .card-3d { perspective: 1200px; }
+    .card-inner {
       transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
       transform-style: preserve-3d;
     }
-    .flip-inner.is-flipped { transform: rotateY(180deg); }
-    .flip-face {
+    .card-inner.is-flipped { transform: rotateY(180deg); }
+    .card-face {
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
     }
-    .flip-back { transform: rotateY(180deg); }
+    .card-back { transform: rotateY(180deg); }
+    .listening-pulse { animation: pulseRing 1.2s infinite; }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
-
-  <!-- ==================== HEADER ==================== -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80">
+  <!-- 상단 헤더 -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
     <div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
-      <button type="button" data-action="nav" data-view="home" class="flex items-center gap-2 text-left group focus:outline-none">
-        <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white text-xs font-black flex items-center justify-center shadow-sm group-hover:bg-indigo-700 transition">YT</span>
-        <div class="flex items-center gap-1.5">
-          <span class="text-[15px] sm:text-base font-extrabold tracking-tight text-slate-900">유튜브 영어 마스터</span>
-          <span class="px-1.5 py-0.5 rounded-full bg-indigo-50 text-indigo-600 text-[10px] font-bold border border-indigo-100">v1.7</span>
-        </div>
+      <button type="button" data-action="go-home" class="flex items-center gap-2 text-left min-w-0">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-900 text-white text-xs font-bold shrink-0">YT</span>
+        <span class="font-bold text-slate-900 truncate text-sm sm:text-base">유튜브 영어 마스터</span>
+        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 shrink-0">v1.8</span>
       </button>
-
-      <div class="flex items-center gap-2">
-        <button type="button" id="btn-toggle-rate" data-action="toggle-rate" title="음성 속도 전환"
-          class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">
-          1.0x
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" data-action="open-view" data-view="sentences" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700">
+          문장 <span id="header-count" class="font-bold text-blue-600">0</span>
         </button>
-        <button type="button" id="btn-header-home" data-action="nav" data-view="home"
-          class="hidden px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition">
-          ← 홈
+        <button type="button" data-action="open-voice-modal" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 hover:bg-slate-50 text-slate-700">
+          🔊 음성
         </button>
       </div>
     </div>
   </header>
 
-  <!-- ==================== MAIN CONTENT ==================== -->
+  <!-- 에러 배너 -->
+  <div id="error-banner" class="hidden max-w-3xl w-full mx-auto px-4 pt-3">
+    <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center justify-between gap-2">
+      <span id="error-banner-text"></span>
+      <button type="button" data-action="dismiss-error" class="font-bold underline shrink-0">닫기</button>
+    </div>
+  </div>
+
+  <!-- 메인 콘텐츠 -->
   <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 space-y-5">
-
-    <!-- ==================== VIEW: HOME LAUNCHER ==================== -->
-    <section id="view-home" class="space-y-5 fade-in">
-      <!-- Compact Stats Row -->
-      <div class="grid grid-cols-3 gap-2.5">
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 text-center shadow-sm">
-          <p class="text-[11px] font-bold text-slate-400">전체 문장</p>
-          <p id="stat-total" class="text-xl font-black text-slate-900 mt-0.5">0</p>
+    <!-- 홈 런처 (메뉴 순서: 빈칸퀴즈 -> 플래시카드 -> 오답복습 -> 전체문장) -->
+    <section id="view-home" class="space-y-4">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900">오늘의 영어 학습</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            문장 <strong id="home-total" class="text-slate-800">0</strong>개 · 오답 <strong id="home-wrong" class="text-rose-600">0</strong>개 · TTS <strong id="home-voice-label" class="text-blue-700">남성 · 1.3x</strong>
+          </p>
         </div>
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 text-center shadow-sm">
-          <p class="text-[11px] font-bold text-slate-400">마스터</p>
-          <p id="stat-mastered" class="text-xl font-black text-emerald-600 mt-0.5">0</p>
-        </div>
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 text-center shadow-sm">
-          <p class="text-[11px] font-bold text-slate-400">오답 노트</p>
-          <p id="stat-wrong" class="text-xl font-black text-rose-500 mt-0.5">0</p>
+        <div class="flex items-center gap-2">
+          <button type="button" data-action="open-yt-modal" class="px-3 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white">
+            + 유튜브 추가
+          </button>
+          <button type="button" data-action="open-add-modal" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white">
+            + 문장 추가
+          </button>
         </div>
       </div>
 
-      <!-- 5 Large Mode Cards -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <!-- 1. 통문장 암기 -->
-        <button type="button" data-action="nav" data-view="full"
-          class="bg-white border border-slate-200/80 hover:border-indigo-300 rounded-2xl p-4 text-left shadow-sm hover:shadow transition flex flex-col justify-between min-h-[126px]">
-          <span class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 text-xl flex items-center justify-center">🧠</span>
-          <div class="mt-3">
-            <h2 class="text-[15px] font-extrabold text-slate-900">통문장 암기</h2>
-            <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">전체 입력 · 음성 · AI 질문</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button type="button" data-action="open-view" data-view="blank" class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-indigo-400 text-left transition">
+          <div class="flex items-center justify-between">
+            <span class="text-base font-bold text-slate-900">1. 빈칸 퀴즈</span>
+            <span class="text-xs px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-medium">구동사 2~3칸</span>
           </div>
+          <p class="text-xs text-slate-500 mt-1.5">핵심 구동사 위주 2~3개 빈칸을 타이핑 또는 음성으로 맞춥니다.</p>
         </button>
 
-        <!-- 2. 빈칸 퀴즈 -->
-        <button type="button" data-action="nav" data-view="blank"
-          class="bg-white border border-slate-200/80 hover:border-amber-300 rounded-2xl p-4 text-left shadow-sm hover:shadow transition flex flex-col justify-between min-h-[126px]">
-          <span class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 text-xl flex items-center justify-center">✍️</span>
-          <div class="mt-3">
-            <h2 class="text-[15px] font-extrabold text-slate-900">빈칸 퀴즈</h2>
-            <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">2~4개 다중 빈칸 · 말하기</p>
+        <button type="button" data-action="open-view" data-view="flashcard" class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-emerald-400 text-left transition">
+          <div class="flex items-center justify-between">
+            <span class="text-base font-bold text-slate-900">2. 플래시카드</span>
+            <span class="text-xs px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-medium">한 → 영</span>
           </div>
+          <p class="text-xs text-slate-500 mt-1.5">앞면 한국어 뜻을 보고 뒤집어 영어 문장과 음성을 확인합니다.</p>
         </button>
 
-        <!-- 3. 오답 복습 -->
-        <button type="button" data-action="nav" data-view="wrong"
-          class="bg-white border border-slate-200/80 hover:border-rose-300 rounded-2xl p-4 text-left shadow-sm hover:shadow transition flex flex-col justify-between min-h-[126px]">
-          <div class="flex items-center justify-between w-full">
-            <span class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 text-xl flex items-center justify-center">🔥</span>
-            <span id="badge-home-wrong" class="hidden px-2 py-0.5 rounded-full bg-rose-100 text-rose-600 text-[10px] font-black">0</span>
+        <button type="button" data-action="open-view" data-view="review" class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-rose-400 text-left transition">
+          <div class="flex items-center justify-between">
+            <span class="text-base font-bold text-slate-900">3. 오답 복습</span>
+            <span id="home-review-badge" class="text-xs px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 font-medium">0문제</span>
           </div>
-          <div class="mt-3">
-            <h2 class="text-[15px] font-extrabold text-slate-900">오답 복습</h2>
-            <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">틀린 문장 집중 복습</p>
-          </div>
+          <p class="text-xs text-slate-500 mt-1.5">틀린 문장을 우선순위로 다시 풀고 해설을 확인합니다.</p>
         </button>
 
-        <!-- 4. 플래시카드 -->
-        <button type="button" data-action="nav" data-view="flash"
-          class="bg-white border border-slate-200/80 hover:border-emerald-300 rounded-2xl p-4 text-left shadow-sm hover:shadow transition flex flex-col justify-between min-h-[126px]">
-          <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 text-xl flex items-center justify-center">🗂️</span>
-          <div class="mt-3">
-            <h2 class="text-[15px] font-extrabold text-slate-900">플래시카드</h2>
-            <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">한→영 카드 뒤집기</p>
+        <button type="button" data-action="open-view" data-view="sentences" class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-slate-400 text-left transition">
+          <div class="flex items-center justify-between">
+            <span class="text-base font-bold text-slate-900">전체 문장 관리</span>
+            <span class="text-xs px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium">추가 · 백업</span>
           </div>
-        </button>
-
-        <!-- 5. 전체 문장 -->
-        <button type="button" data-action="nav" data-view="list"
-          class="col-span-2 bg-white border border-slate-200/80 hover:border-slate-400 rounded-2xl p-4 text-left shadow-sm hover:shadow transition flex flex-col justify-between min-h-[126px]">
-          <div class="flex items-center justify-between w-full">
-            <span class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 text-xl flex items-center justify-center">📚</span>
-            <span id="badge-home-total" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-black">0문장</span>
-          </div>
-          <div class="mt-3">
-            <h2 class="text-[15px] font-extrabold text-slate-900">전체 문장</h2>
-            <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">문장 추가 · 유튜브 추가 · 수정/삭제 · 출처별 삭제 · JSON 백업</p>
-          </div>
+          <p class="text-xs text-slate-500 mt-1.5">출처(유튜브 v1, v2...)별 관리, 삭제, JSON 백업/복원</p>
         </button>
       </div>
     </section>
 
-    <!-- ==================== VIEW: 통문장 암기 (full) ==================== -->
-    <section id="view-full" class="hidden space-y-4 fade-in">
+    <!-- 1. 빈칸 퀴즈 (구동사 위주 2~3칸 + 유튜브 버전 선택) -->
+    <section id="view-blank" class="hidden space-y-4">
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <button type="button" data-action="nav" data-view="home" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">← 홈</button>
-          <h1 class="text-base font-black text-slate-900">통문장 암기</h1>
-        </div>
-        <div class="flex items-center gap-2">
-          <select id="full-count" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none">
-            <option value="7" selected>7문제</option>
-            <option value="10">10문제</option>
-            <option value="20">20문제</option>
-            <option value="all">전체</option>
-          </select>
-          <button type="button" data-action="full-restart" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">새로 뽑기</button>
-        </div>
-      </div>
-      <div id="full-body"></div>
-    </section>
-
-    <!-- ==================== VIEW: 빈칸 퀴즈 (blank) ==================== -->
-    <section id="view-blank" class="hidden space-y-4 fade-in">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <button type="button" data-action="nav" data-view="home" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">← 홈</button>
-          <h1 class="text-base font-black text-slate-900">빈칸 퀴즈</h1>
-        </div>
-        <div class="flex items-center gap-2">
-          <select id="blank-count" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none">
-            <option value="7" selected>7문제</option>
-            <option value="10">10문제</option>
-            <option value="20">20문제</option>
-            <option value="all">전체</option>
-          </select>
-          <button type="button" data-action="blank-restart" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">새로 뽑기</button>
-        </div>
-      </div>
-      <div id="blank-body"></div>
-    </section>
-
-    <!-- ==================== VIEW: 오답 복습 (wrong) ==================== -->
-    <section id="view-wrong" class="hidden space-y-4 fade-in">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <button type="button" data-action="nav" data-view="home" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">← 홈</button>
-          <h1 class="text-base font-black text-slate-900">오답 복습</h1>
-        </div>
-        <button type="button" data-action="wrong-restart" class="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-700">다시 시작</button>
-      </div>
-      <div id="wrong-body"></div>
-    </section>
-
-    <!-- ==================== VIEW: 플래시카드 (flash) ==================== -->
-    <section id="view-flash" class="hidden space-y-4 fade-in">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <button type="button" data-action="nav" data-view="home" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">← 홈</button>
-          <h1 class="text-base font-black text-slate-900">플래시카드</h1>
-        </div>
-        <div class="flex items-center gap-2">
-          <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 px-2 py-1 rounded-lg">한 → 영</span>
-          <button type="button" data-action="flash-shuffle" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">셔플</button>
-        </div>
-      </div>
-      <div id="flash-body"></div>
-    </section>
-
-    <!-- ==================== VIEW: 전체 문장 (list) ==================== -->
-    <section id="view-list" class="hidden space-y-4 fade-in">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <button type="button" data-action="nav" data-view="home" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">← 홈</button>
-          <h1 class="text-base font-black text-slate-900">전체 문장</h1>
-        </div>
-        <span id="list-count-badge" class="text-xs font-bold text-slate-500">0문장</span>
+        <button type="button" data-action="go-home" class="text-xs font-semibold text-slate-600 hover:text-slate-900">← 홈으로</button>
+        <span class="text-sm font-bold text-slate-900">빈칸 퀴즈 (구동사 2~3칸)</span>
+        <span id="blank-progress" class="text-xs font-semibold text-slate-500">0 / 0</span>
       </div>
 
-      <!-- Management Toolbar -->
-      <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 shadow-sm space-y-2.5">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <button type="button" data-action="open-add" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">+ 문장 추가</button>
-          <button type="button" data-action="open-youtube" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">유튜브 추가</button>
-          <button type="button" data-action="export-json" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">JSON 백업</button>
-          <label class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition text-center cursor-pointer flex items-center justify-center">
-            JSON 불러오기
-            <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
-          </label>
+      <div class="bg-white border border-slate-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+        <label for="blank-source-select" class="text-xs font-semibold text-slate-600">유튜브/출처 버전 선택</label>
+        <select id="blank-source-select" data-source-selector="blank" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800"></select>
+      </div>
+
+      <div id="blank-empty" class="hidden bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-3">
+        <p class="text-sm text-slate-600">선택한 출처에 해당하는 문장이 없습니다.</p>
+        <button type="button" data-action="open-view" data-view="sentences" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white">
+          전체 문장으로 이동
+        </button>
+      </div>
+
+      <div id="blank-card" class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between gap-2 text-xs text-slate-500">
+          <span id="blank-source" class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">출처</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-action="toggle-gender-quick" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">
+              음성: <span id="quick-gender-blank">남성</span>
+            </button>
+            <button type="button" data-action="speak-blank" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium">🔊 1.3x 듣기</button>
+          </div>
         </div>
 
-        <input id="list-search" type="search" placeholder="영어 또는 한국어 문장 검색..."
-          class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <p id="blank-ko" class="text-base font-bold text-slate-900"></p>
+        <div id="blank-sentence" class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-lg leading-relaxed flex flex-wrap items-center gap-1.5"></div>
+
+        <div id="blank-inputs" class="space-y-2.5"></div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <select id="list-source-filter" class="flex-1 min-w-[140px] px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:outline-none">
-            <option value="all">전체 출처</option>
-          </select>
-          <button type="button" data-action="delete-source" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition">
-            선택 출처 삭제
+          <button type="button" data-action="check-blank" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">채점하기</button>
+          <button type="button" data-action="next-blank" class="ml-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white">다음 문제 →</button>
+        </div>
+
+        <div id="blank-feedback" class="hidden p-3.5 rounded-xl border text-sm space-y-1"></div>
+      </div>
+    </section>
+
+    <!-- 2. 플래시카드 (한 -> 영 + 유튜브 버전 선택) -->
+    <section id="view-flashcard" class="hidden space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" data-action="go-home" class="text-xs font-semibold text-slate-600 hover:text-slate-900">← 홈으로</button>
+        <span class="text-sm font-bold text-slate-900">플래시카드 (한 → 영)</span>
+        <span id="flash-progress" class="text-xs font-semibold text-slate-500">0 / 0</span>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+        <label for="flash-source-select" class="text-xs font-semibold text-slate-600">유튜브/출처 버전 선택</label>
+        <select id="flash-source-select" data-source-selector="flash" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800"></select>
+      </div>
+
+      <div id="flash-empty" class="hidden bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-3">
+        <p class="text-sm text-slate-600">선택한 출처에 해당하는 문장이 없습니다.</p>
+        <button type="button" data-action="open-view" data-view="sentences" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white">
+          전체 문장으로 이동
+        </button>
+      </div>
+
+      <div id="flash-card-wrap" class="space-y-3">
+        <div class="card-3d cursor-pointer" data-action="flip-flashcard">
+          <div id="flash-inner" class="card-inner relative min-h-[240px]">
+            <div class="card-face absolute inset-0 bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between">
+              <div class="flex items-center justify-between text-xs text-slate-400">
+                <span id="flash-source">출처</span>
+                <span>앞면 · 한국어 (탭하여 뒤집기)</span>
+              </div>
+              <p id="flash-ko" class="text-xl sm:text-2xl font-bold text-slate-900 text-center leading-snug"></p>
+              <div class="text-center text-xs text-slate-400">영어로 말해본 뒤 카드를 뒤집어 보세요</div>
+            </div>
+
+            <div class="card-face card-back absolute inset-0 bg-slate-900 text-white rounded-2xl p-6 flex flex-col justify-between">
+              <div class="flex items-center justify-between text-xs text-slate-300">
+                <span>뒷면 · 영어 (<span id="flash-voice-badge">남성 · 1.3x</span>)</span>
+                <button type="button" data-action="speak-flash" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white font-medium">🔊 듣기</button>
+              </div>
+              <div class="text-center space-y-2">
+                <p id="flash-en" class="text-lg sm:text-xl font-bold leading-snug"></p>
+                <p id="flash-ko-back" class="text-xs text-slate-300"></p>
+              </div>
+              <div class="text-center text-xs text-slate-400">탭하여 앞면으로 돌아가기</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-action="flash-wrong" class="py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">
+            헷갈림 (+오답)
           </button>
-          <button type="button" data-action="delete-all" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">
+          <button type="button" data-action="flash-master" class="py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200">
+            암기 완료
+          </button>
+          <button type="button" data-action="next-flash" class="py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white">
+            다음 카드 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 오답 복습 -->
+    <section id="view-review" class="hidden space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" data-action="go-home" class="text-xs font-semibold text-slate-600 hover:text-slate-900">← 홈으로</button>
+        <span class="text-sm font-bold text-slate-900">오답 복습</span>
+        <span id="review-progress" class="text-xs font-semibold text-slate-500">0 / 0</span>
+      </div>
+
+      <div id="review-empty" class="hidden bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-3">
+        <p class="text-sm text-slate-600">아직 오답으로 기록된 문장이 없습니다.</p>
+        <button type="button" data-action="open-view" data-view="blank" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white">
+          빈칸 퀴즈로 이동
+        </button>
+      </div>
+
+      <div id="review-card" class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between gap-2 text-xs text-slate-500">
+          <div class="flex items-center gap-2">
+            <span id="review-source" class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">출처</span>
+            <span id="review-wrong-count" class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-semibold">오답 0회</span>
+          </div>
+          <button type="button" data-action="speak-review" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium">🔊 1.3x 듣기</button>
+        </div>
+
+        <p id="review-ko" class="text-lg font-bold text-slate-900"></p>
+        <div id="review-sentence" class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-lg leading-relaxed flex flex-wrap items-center gap-1.5"></div>
+        <div id="review-inputs" class="space-y-2.5"></div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-action="check-review" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white">채점하기</button>
+          <button type="button" data-action="next-review" class="ml-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white">다음 오답 →</button>
+        </div>
+
+        <div id="review-feedback" class="hidden p-3.5 rounded-xl border text-sm space-y-1"></div>
+      </div>
+    </section>
+
+    <!-- 전체 문장 관리 -->
+    <section id="view-sentences" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <button type="button" data-action="go-home" class="text-xs font-semibold text-slate-600 hover:text-slate-900">← 홈으로</button>
+        <span class="text-sm font-bold text-slate-900">전체 문장 관리</span>
+        <span id="sentences-total-label" class="text-xs font-semibold text-slate-500">0개</span>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-action="open-add-modal" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white">+ 문장 추가</button>
+          <button type="button" data-action="open-yt-modal" class="px-3 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">+ 유튜브 추가</button>
+          <button type="button" data-action="export-json" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">JSON 백업</button>
+          <label class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
+            JSON 복원
+            <input id="import-json-input" type="file" accept="application/json" class="hidden" />
+          </label>
+          <button type="button" data-action="delete-all" class="ml-auto px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">
             전체 삭제
           </button>
         </div>
+        <div id="source-chips" class="flex flex-wrap gap-1.5"></div>
       </div>
 
-      <!-- Sentence List -->
-      <div id="list-items" class="space-y-2.5"></div>
+      <div id="sentences-list" class="space-y-2"></div>
     </section>
-
   </main>
 
-  <!-- ==================== FOOTER ==================== -->
-  <footer class="py-5 text-center text-[11px] font-semibold text-slate-400">
-    유튜브 영어 마스터 v1.7
+  <footer class="max-w-3xl w-full mx-auto px-4 py-5 text-center text-xs text-slate-400">
+    유튜브 영어 마스터 v1.8 · 로컬 저장소(yt_eng_master_v1_8)
   </footer>
 
-  <!-- ==================== MODAL: 문장 추가/수정 ==================== -->
-  <div id="modal-sentence" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl w-full max-w-md p-5 shadow-xl space-y-4 fade-in">
+  <!-- 문장 추가/수정 모달 -->
+  <div id="modal-add" class="hidden fixed inset-0 z-50 bg-slate-950/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-xl">
       <div class="flex items-center justify-between">
-        <h3 id="modal-sentence-title" class="text-base font-black text-slate-900">문장 추가</h3>
-        <button type="button" data-action="close-modal" data-modal="modal-sentence" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 text-sm font-bold flex items-center justify-center">✕</button>
+        <h2 id="add-modal-title" class="text-base font-bold text-slate-900">문장 추가</h2>
+        <button type="button" data-action="close-modals" class="text-slate-400 hover:text-slate-700 text-lg font-bold">×</button>
       </div>
-      <div class="space-y-3">
-        <input type="hidden" id="edit-sentence-id" />
-        <div>
-          <label class="block text-[11px] font-bold text-slate-500 mb-1">영어 문장 *</label>
-          <textarea id="input-en" rows="2" placeholder="예: I need to cut back on junk food."
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-500 mb-1">한국어 뜻 *</label>
-          <textarea id="input-ko" rows="2" placeholder="예: 정크푸드를 줄여야겠어."
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-500 mb-1">출처 (비워두면 수동입력 v1, v2... 자동 부여)</label>
-          <input id="input-source" type="text" placeholder="예: 수동입력 v1"
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-        <div class="flex justify-end gap-2 pt-1">
-          <button type="button" data-action="close-modal" data-modal="modal-sentence" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">취소</button>
-          <button type="button" data-action="save-sentence" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">저장</button>
-        </div>
+      <input id="edit-sentence-id" type="hidden" />
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">출처 (비우면 수동입력 v1, v2... 자동 부여)</label>
+        <input id="add-source-input" type="text" placeholder="예: 수동입력 v1" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">한 줄에 하나씩 "영어 문장 | 한국어 해석"</label>
+        <textarea id="add-bulk-input" rows="6" placeholder="I need to cut back on coffee. | 커피를 줄여야겠어.&#10;Let's wrap things up early. | 일찍 마무리하자." class="w-full rounded-xl border border-slate-300 p-3 text-sm"></textarea>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">취소</button>
+        <button type="button" data-action="save-manual-sentences" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white">저장</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL: 유튜브 추가 ==================== -->
-  <div id="yt-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl w-full max-w-md p-5 shadow-xl space-y-3.5 max-h-[92vh] overflow-y-auto no-scrollbar fade-in">
+  <!-- 유튜브 추가 모달 -->
+  <div id="modal-yt" class="hidden fixed inset-0 z-50 bg-slate-950/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-xl">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-black text-slate-900">유튜브 추가</h3>
-        <button type="button" data-action="close-modal" data-modal="yt-modal" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 text-sm font-bold flex items-center justify-center">✕</button>
+        <h2 class="text-base font-bold text-slate-900">유튜브 문장 추가</h2>
+        <button type="button" data-action="close-modals" class="text-slate-400 hover:text-slate-700 text-lg font-bold">×</button>
       </div>
-      <div class="space-y-3">
-        <div>
-          <label class="block text-[11px] font-bold text-slate-500 mb-1">유튜브 링크</label>
-          <div class="flex gap-2">
-            <input id="yt-url" type="url" placeholder="https://youtu.be/... 또는 watch?v=..."
-              class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500" />
-            <button type="button" data-action="yt-fetch-title" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold whitespace-nowrap">제목 불러오기</button>
-          </div>
-          <p id="yt-status" class="text-[11px] text-slate-500 mt-1"></p>
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-bold text-slate-500 mb-1">출처 이름 (비워두면 유튜브 v1, v2... 자동 부여)</label>
-          <input id="yt-source" type="text" placeholder="비워두면 링크별 자동 지정"
-            class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500" />
-        </div>
-
-        <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-3 flex items-center justify-between gap-2">
-          <p class="text-[11px] text-indigo-800 font-semibold leading-snug">영상 링크와 제목으로<br/>추출 프롬프트를 복사합니다.</p>
-          <button type="button" data-action="yt-copy-prompt" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold whitespace-nowrap">
-            프롬프트 복사 &amp; Gemini 열기
-          </button>
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label class="text-[11px] font-bold text-slate-500">문장 붙여넣기 (<code class="bg-slate-100 px-1 rounded">영어 문장 | 한국어 해석</code>)</label>
-            <span id="yt-preview-count" class="text-[10px] font-bold text-indigo-600">0문장</span>
-          </div>
-          <textarea id="yt-lines" rows="5" placeholder="I need to cut back on junk food | 정크푸드를 줄여야겠어&#10;Let's call it a day | 오늘은 이만 마치자"
-            class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500 leading-relaxed"></textarea>
-        </div>
-
-        <div id="yt-preview-list" class="hidden max-h-28 overflow-y-auto bg-slate-50 border border-slate-200 rounded-xl p-2 space-y-1 text-[11px]"></div>
-
-        <div class="flex justify-end gap-2 pt-1">
-          <button type="button" data-action="close-modal" data-modal="yt-modal" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">취소</button>
-          <button type="button" data-action="yt-import" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">모두 추가</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: 확인 창 (No alert/confirm) ==================== -->
-  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl w-full max-w-xs p-5 shadow-xl space-y-4 text-center fade-in">
-      <p id="confirm-message" class="text-sm font-bold text-slate-800 leading-relaxed">정말 진행하시겠습니까?</p>
       <div class="flex gap-2">
-        <button type="button" data-action="confirm-cancel" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">취소</button>
-        <button type="button" data-action="confirm-ok" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">확인</button>
+        <input id="yt-url-input" type="text" placeholder="유튜브 링크 붙여넣기 (youtu.be / watch?v=)" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        <button type="button" data-action="yt-fetch-meta" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 shrink-0">버전 확인</button>
+      </div>
+      <div class="flex items-center justify-between text-xs text-slate-500">
+        <span id="yt-source-preview">출처 자동 배정: 유튜브 v1</span>
+        <button type="button" data-action="yt-copy-prompt" class="text-blue-600 font-semibold hover:underline">프롬프트 복사</button>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">영어 문장 | 한국어 해석 (한 줄에 하나씩)</label>
+        <textarea id="yt-lines-input" rows="6" placeholder="I came across a great deal. | 괜찮은 특가를 우연히 발견했어." class="w-full rounded-xl border border-slate-300 p-3 text-sm"></textarea>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">취소</button>
+        <button type="button" data-action="save-yt-sentences" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">등록하기</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== TOAST ==================== -->
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900/95 text-white text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+  <!-- 음성 설정 모달 (남성/여성 발음 + 1.3배속 기본) -->
+  <div id="modal-voice" class="hidden fixed inset-0 z-50 bg-slate-950/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-slate-900">영어 발음(TTS) 설정</h2>
+        <button type="button" data-action="close-modals" class="text-slate-400 hover:text-slate-700 text-lg font-bold">×</button>
+      </div>
 
-  <!-- ==================== APPLICATION SCRIPT ==================== -->
+      <div class="space-y-1.5">
+        <label class="block text-xs font-semibold text-slate-600">성별 선택</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-action="set-voice-gender" data-gender="male" class="py-2 rounded-xl text-xs font-semibold border border-slate-300">남성 발음</button>
+          <button type="button" data-action="set-voice-gender" data-gender="female" class="py-2 rounded-xl text-xs font-semibold border border-slate-300">여성 발음</button>
+          <button type="button" data-action="set-voice-gender" data-gender="auto" class="py-2 rounded-xl text-xs font-semibold border border-slate-300">자동</button>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-600">
+          <label for="voice-rate-range">재생 속도 (기본 1.3배속)</label>
+          <span id="voice-rate-value" class="text-blue-700 font-bold">1.3x</span>
+        </div>
+        <input id="voice-rate-range" type="range" min="0.8" max="1.8" step="0.1" value="1.3" class="w-full" />
+      </div>
+
+      <div class="flex items-center justify-between pt-1">
+        <button type="button" data-action="test-voice" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+          🔊 샘플 듣기
+        </button>
+        <button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white">확인</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    document.addEventListener('DOMContentLoaded', function () {
+    (function () {
       'use strict';
 
-      const STORAGE_KEY = 'yt_eng_master_v1_7';
-      const LEGACY_KEYS = ['yt_eng_master_v1_6', 'yt_eng_master_v1_5', 'yt_eng_master_v1_4'];
-      const GEMINI_KEY_STORAGE = 'gemini_api_key';
-      const VIEWS = ['home', 'full', 'blank', 'wrong', 'flash', 'list'];
+      const STORAGE_KEY = 'yt_eng_master_v1_8';
+      const LEGACY_KEYS = ['yt_eng_master_v1_7', 'yt_eng_master_v1_6', 'yt_eng_master_v1_5', 'yt_eng_master_v1_4'];
 
-      const STOP_WORDS = new Set([
-        'a', 'an', 'the', 'is', 'am', 'are', 'was', 'were', 'be', 'been', 'being',
-        'have', 'has', 'had', 'do', 'does', 'did', 'will', 'would', 'shall', 'should',
-        'can', 'could', 'may', 'might', 'must', 'to', 'of', 'in', 'on', 'at', 'for',
-        'with', 'by', 'from', 'as', 'into', 'about', 'like', 'through', 'after', 'over',
-        'between', 'out', 'against', 'during', 'without', 'before', 'under', 'around',
-        'i', 'you', 'he', 'she', 'it', 'we', 'they', 'me', 'him', 'her', 'us', 'them',
-        'my', 'your', 'his', 'its', 'our', 'their', 'this', 'that', 'these', 'those',
-        'and', 'but', 'or', 'so', 'if', 'not', 'no'
-      ]);
+      // 핵심 구동사 사전 (2~3칸 빈칸 우선 추출용)
+      const PHRASAL_VERBS = [
+        'cut back on', 'put up with', 'get along with', 'come up with', 'make up for',
+        'look forward to', 'keep up with', 'get away with', 'check up on', 'walk away from',
+        'wrap up', 'come across', 'figure out', 'catch up', 'turn down', 'put off',
+        'run out of', 'turn out', 'count on', 'shop around', 'pull off', 'go over',
+        'come down with', 'rush into', 'fill out', 'settle for', 'think over',
+        'get through', 'leave out', 'put together', 'look into', 'sort out', 'fall for',
+        'make up', 'fit in', 'take on', 'set off', 'take after', 'take off', 'back down',
+        'throw away', 'end up', 'stick to', 'cut out', 'pick up', 'move forward', 'check out'
+      ];
 
-      // Persistent state (0 sentences by default)
-      let state = {
+      const state = {
+        view: 'home',
         sentences: [],
-        ttsRate: 1.0,
+        sourceFilter: 'ALL',
+        blankSource: 'ALL',
+        flashSource: 'ALL',
+        blankQueue: [],
+        blankIndex: 0,
+        blankTargets: [],
+        flashQueue: [],
+        flashIndex: 0,
+        reviewQueue: [],
+        reviewIndex: 0,
+        reviewTargets: [],
+        ytSourceMap: {},
         ytCounter: 0,
         manualCounter: 0,
-        ytMap: {} // videoId -> "유튜브 v1"
+        voiceGender: 'male', // 기본 남성 발음
+        voiceRate: 1.3,     // 기본 1.3배속
+        recognition: null,
+        activeSttBtn: null
       };
 
-      // Runtime UI state
-      let toastTimer = null;
-      let confirmCallback = null;
-      let detectedYtTitle = '';
-
-      let fullState = {
-        deck: [], idx: 0, input: '', checked: false, showAnswer: false, isCorrect: false,
-        aiOpen: false, aiLoading: false, aiAnswer: '', aiPrompt: '', aiCustom: '', aiChip: 'all', aiKeyOpen: false
-      };
-
-      let blankState = {
-        deck: [], idx: 0, targets: [], masked: '', inputs: [], focusedIdx: 0,
-        answered: false, results: []
-      };
-
-      let wrongState = {
-        deck: [], idx: 0, input: '', checked: false, showAnswer: false, isCorrect: false,
-        aiOpen: false, aiLoading: false, aiAnswer: '', aiPrompt: '', aiCustom: '', aiChip: 'all', aiKeyOpen: false
-      };
-
-      let flashState = { deck: [], idx: 0, flipped: false };
-
-      // ==================== GLOBAL ERROR GUARD ====================
-      window.onerror = function (msg, src, line, col, err) {
-        console.error('[App Error]', msg, err);
-        showToast('동작 중 오류가 발생했습니다. 다시 시도해 주세요.');
-        return true; // prevent silent freeze
-      };
-      window.addEventListener('unhandledrejection', function (ev) {
-        console.error('[Unhandled Promise]', ev.reason || ev);
-      });
-
-      // ==================== HELPERS ====================
-      function normalizeSentenceObj(s) {
-        const correctCount = Number.isFinite(s.correctCount) ? s.correctCount : 0;
-        const wrongCount = Number.isFinite(s.wrongCount) ? s.wrongCount : 0;
-        return {
-          id: s.id || ('s_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
-          en: String(s.en || '').trim(),
-          ko: String(s.ko || '').trim(),
-          source: String(s.source || '수동입력 v1').trim(),
-          mastery: Boolean(s.mastery || correctCount >= 3),
-          wrongCount: wrongCount,
-          correctCount: correctCount
-        };
+      function showError(msg) {
+        const banner = document.getElementById('error-banner');
+        const text = document.getElementById('error-banner-text');
+        if (banner && text) {
+          text.textContent = msg;
+          banner.classList.remove('hidden');
+        }
       }
 
+      window.onerror = function (message) {
+        showError('오류가 발생했습니다: ' + message);
+      };
+
       function loadState() {
-        try {
-          let raw = localStorage.getItem(STORAGE_KEY);
-          let migrated = false;
-          if (!raw) {
-            for (let i = 0; i < LEGACY_KEYS.length; i++) {
-              const legacy = localStorage.getItem(LEGACY_KEYS[i]);
-              if (legacy) {
-                raw = legacy;
-                migrated = true;
-                break;
-              }
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          for (const k of LEGACY_KEYS) {
+            const old = localStorage.getItem(k);
+            if (old) { raw = old; break; }
+          }
+        }
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            state.sentences = Array.isArray(parsed.sentences) ? parsed.sentences : [];
+            state.ytSourceMap = parsed.ytSourceMap || {};
+            state.ytCounter = Number(parsed.ytCounter) || 0;
+            state.manualCounter = Number(parsed.manualCounter) || 0;
+            if (parsed.voiceGender === 'male' || parsed.voiceGender === 'female' || parsed.voiceGender === 'auto') {
+              state.voiceGender = parsed.voiceGender;
             }
+            if (typeof parsed.voiceRate === 'number' && parsed.voiceRate >= 0.8 && parsed.voiceRate <= 1.8) {
+              state.voiceRate = parsed.voiceRate;
+            }
+          } catch (_) {
+            state.sentences = [];
           }
-          if (!raw) return;
-          const p = JSON.parse(raw);
-          state.sentences = Array.isArray(p.sentences) ? p.sentences.map(normalizeSentenceObj) : [];
-          state.ttsRate = p.ttsRate === 0.8 ? 0.8 : 1.0;
-          state.ytCounter = Number.isFinite(p.ytCounter) ? p.ytCounter : 0;
-          state.manualCounter = Number.isFinite(p.manualCounter) ? p.manualCounter : 0;
-          state.ytMap = (p.ytMap && typeof p.ytMap === 'object') ? p.ytMap : {};
-          if (migrated) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          }
-        } catch (err) {
-          console.error('[loadState]', err);
         }
       }
 
       function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (err) {
-          showToast('저장 공간이 부족합니다.');
-        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          sentences: state.sentences,
+          ytSourceMap: state.ytSourceMap,
+          ytCounter: state.ytCounter,
+          manualCounter: state.manualCounter,
+          voiceGender: state.voiceGender,
+          voiceRate: state.voiceRate
+        }));
+        renderStats();
+      }
+
+      function uid() {
+        return 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function normalizeText(s) {
+        return (s || '').toLowerCase().replace(/[^a-z0-9'\s]/g, ' ').replace(/\s+/g, ' ').trim();
       }
 
       function escapeHtml(str) {
-        return String(str == null ? '' : str).replace(/[&<>"']/g, function (m) {
-          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
-        });
+        return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
       }
-
-      function normalizeForCompare(str) {
-        return String(str || '')
-          .toLowerCase()
-          .replace(/[^a-z0-9'\s]/g, ' ')
-          .replace(/\s+/g, ' ')
-          .trim();
-      }
-
-      function showToast(msg) {
-        const el = document.getElementById('toast');
-        if (!el) return;
-        el.textContent = msg;
-        el.classList.remove('opacity-0');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () {
-          el.classList.add('opacity-0');
-        }, 2200);
-      }
-
-      function openConfirm(msg, onOk) {
-        const msgEl = document.getElementById('confirm-message');
-        const modalEl = document.getElementById('modal-confirm');
-        if (!msgEl || !modalEl) return;
-        msgEl.textContent = msg;
-        confirmCallback = onOk;
-        modalEl.classList.remove('hidden');
-      }
-
-      function closeModal(id) {
-        const el = document.getElementById(id);
-        if (el) el.classList.add('hidden');
-      }
-
-      function copyText(text) {
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.focus();
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-        } catch (err) {
-          console.error('[copyText]', err);
-        }
+      function escapeAttr(str) {
+        return escapeHtml(str).replace(/`/g, '&#96;');
       }
 
       function shuffle(arr) {
         const copy = arr.slice();
         for (let i = copy.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
-          const tmp = copy[i];
-          copy[i] = copy[j];
-          copy[j] = tmp;
+          [copy[i], copy[j]] = [copy[j], copy[i]];
         }
         return copy;
       }
 
-      function pickDeck(list, countVal) {
-        const shuffled = shuffle(list);
-        if (countVal === 'all') return shuffled;
-        const n = parseInt(countVal, 10) || 7;
-        return shuffled.slice(0, n);
+      // TTS: 남성 발음 우선 + 기본 1.3배속
+      function pickEnglishVoice() {
+        const voices = (window.speechSynthesis && window.speechSynthesis.getVoices) ? window.speechSynthesis.getVoices() : [];
+        const enVoices = voices.filter(v => /^en(-|_|$)/i.test(v.lang));
+        if (!enVoices.length) return null;
+
+        const maleHints = ['male', 'daniel', 'alex', 'fred', 'david', 'mark', 'guy', 'aaron', 'arthur', 'george', 'ryan', 'thomas', 'google uk english male', 'microsoft guy', 'microsoft ryan'];
+        const femaleHints = ['female', 'samantha', 'victoria', 'karen', 'moira', 'fiona', 'zira', 'jenny', 'aria', 'google us english', 'microsoft jenny'];
+
+        const matchByHint = (hints) => enVoices.find(v => hints.some(h => (v.name || '').toLowerCase().includes(h)));
+
+        if (state.voiceGender === 'male') {
+          return matchByHint(maleHints) || enVoices[0];
+        }
+        if (state.voiceGender === 'female') {
+          return matchByHint(femaleHints) || enVoices[0];
+        }
+        return enVoices[0];
       }
 
-      function recordResult(id, isCorrect) {
-        const s = state.sentences.find(function (x) { return x.id === id; });
-        if (!s) return;
-        if (isCorrect) {
-          s.correctCount += 1;
-          if (s.correctCount >= 3) s.mastery = true;
-        } else {
-          s.wrongCount += 1;
+      function speak(text) {
+        if (!('speechSynthesis' in window) || !text) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        u.rate = state.voiceRate || 1.3;
+        const voice = pickEnglishVoice();
+        if (voice) u.voice = voice;
+        window.speechSynthesis.speak(u);
+      }
+
+      function syncVoiceUI() {
+        const genderText = state.voiceGender === 'male' ? '남성' : (state.voiceGender === 'female' ? '여성' : '자동');
+        const rateText = (state.voiceRate || 1.3).toFixed(1) + 'x';
+        document.getElementById('home-voice-label').textContent = genderText + ' · ' + rateText;
+        document.getElementById('quick-gender-blank').textContent = genderText;
+        document.getElementById('flash-voice-badge').textContent = genderText + ' · ' + rateText;
+        document.getElementById('voice-rate-range').value = String(state.voiceRate);
+        document.getElementById('voice-rate-value').textContent = rateText;
+        document.querySelectorAll('[data-gender]').forEach(btn => {
+          const active = btn.dataset.gender === state.voiceGender;
+          btn.className = 'py-2 rounded-xl text-xs font-semibold border ' +
+            (active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300');
+        });
+      }
+
+      // 구동사 위주 2~3칸 빈칸 추출
+      function buildPhrasalBlanks(sentence) {
+        const tokens = sentence.split(/\s+/);
+        const lowerSentence = sentence.toLowerCase();
+        const chosenIdx = [];
+
+        // 1) 알려진 구동사 매칭 우선
+        const sortedVerbs = PHRASAL_VERBS.slice().sort((a, b) => b.length - a.length);
+        for (const pv of sortedVerbs) {
+          const re = new RegExp('\\b' + pv.replace(/\s+/g, '\\s+') + '\\b', 'i');
+          const m = lowerSentence.match(re);
+          if (!m) continue;
+          const pvWords = pv.split(/\s+/);
+          for (let i = 0; i <= tokens.length - pvWords.length; i++) {
+            const sliceNorm = tokens.slice(i, i + pvWords.length).map(t => t.toLowerCase().replace(/[^a-z']/g, '')).join(' ');
+            if (sliceNorm === pv) {
+              for (let k = 0; k < pvWords.length; k++) {
+                if (!chosenIdx.includes(i + k) && chosenIdx.length < 3) {
+                  chosenIdx.push(i + k);
+                }
+              }
+              break;
+            }
+          }
+          if (chosenIdx.length >= 2) break;
+        }
+
+        // 2) 부족하면 2~3칸이 되도록 핵심 단어 보충
+        if (chosenIdx.length < 2) {
+          const candidates = [];
+          tokens.forEach((t, idx) => {
+            const clean = t.replace(/[^A-Za-z']/g, '');
+            if (clean.length >= 2 && !chosenIdx.includes(idx)) candidates.push(idx);
+          });
+          for (const idx of candidates) {
+            chosenIdx.push(idx);
+            if (chosenIdx.length >= 2) break;
+          }
+        }
+
+        chosenIdx.sort((a, b) => a - b);
+        const finalIdx = chosenIdx.slice(0, 3);
+        return {
+          tokens,
+          targets: finalIdx.map((tokenIdx, i) => ({
+            num: i + 1,
+            tokenIdx,
+            answer: tokens[tokenIdx].replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g, '')
+          }))
+        };
+      }
+
+      function renderStats() {
+        const total = state.sentences.length;
+        const wrongItems = state.sentences.filter(s => (s.wrongCount || 0) > 0);
+        const wrongSum = state.sentences.reduce((acc, s) => acc + (s.wrongCount || 0), 0);
+        document.getElementById('header-count').textContent = total;
+        document.getElementById('home-total').textContent = total;
+        document.getElementById('home-wrong').textContent = wrongSum;
+        document.getElementById('home-review-badge').textContent = wrongItems.length + '문제';
+      }
+
+      function populateSourceSelectors() {
+        const sources = Array.from(new Set(state.sentences.map(s => s.source || '수동입력')));
+        const optionsHtml = ['<option value="ALL">전체 버전 (' + state.sentences.length + ')</option>'].concat(
+          sources.map(src => {
+            const cnt = state.sentences.filter(s => (s.source || '수동입력') === src).length;
+            return '<option value="' + escapeAttr(src) + '">' + escapeHtml(src) + ' (' + cnt + ')</option>';
+          })
+        ).join('');
+
+        const blankSel = document.getElementById('blank-source-select');
+        const flashSel = document.getElementById('flash-source-select');
+        blankSel.innerHTML = optionsHtml;
+        flashSel.innerHTML = optionsHtml;
+        blankSel.value = sources.includes(state.blankSource) || state.blankSource === 'ALL' ? state.blankSource : 'ALL';
+        flashSel.value = sources.includes(state.flashSource) || state.flashSource === 'ALL' ? state.flashSource : 'ALL';
+      }
+
+      function getFilteredBySource(sourceVal) {
+        if (!sourceVal || sourceVal === 'ALL') return state.sentences;
+        return state.sentences.filter(s => (s.source || '수동입력') === sourceVal);
+      }
+
+      function switchView(viewName) {
+        state.view = viewName;
+        const map = {
+          home: 'view-home',
+          blank: 'view-blank',
+          flashcard: 'view-flashcard',
+          review: 'view-review',
+          sentences: 'view-sentences'
+        };
+        Object.values(map).forEach(id => document.getElementById(id).classList.add('hidden'));
+        document.getElementById(map[viewName] || 'view-home').classList.remove('hidden');
+
+        populateSourceSelectors();
+        if (viewName === 'blank') initBlankQueue();
+        else if (viewName === 'flashcard') initFlashQueue();
+        else if (viewName === 'review') initReviewQueue();
+        else if (viewName === 'sentences') renderSentencesView();
+        renderStats();
+      }
+
+      // 1. 빈칸 퀴즈
+      function initBlankQueue() {
+        const pool = shuffle(getFilteredBySource(state.blankSource));
+        state.blankQueue = pool;
+        state.blankIndex = 0;
+        if (!pool.length) {
+          document.getElementById('blank-empty').classList.remove('hidden');
+          document.getElementById('blank-card').classList.add('hidden');
+          document.getElementById('blank-progress').textContent = '0 / 0';
+          return;
+        }
+        document.getElementById('blank-empty').classList.add('hidden');
+        document.getElementById('blank-card').classList.remove('hidden');
+        renderBlankItem();
+      }
+
+      function renderBlankItem() {
+        const item = state.blankQueue[state.blankIndex];
+        if (!item) return;
+        document.getElementById('blank-progress').textContent = (state.blankIndex + 1) + ' / ' + state.blankQueue.length;
+        document.getElementById('blank-source').textContent = item.source || '수동입력';
+        document.getElementById('blank-ko').textContent = item.ko;
+        document.getElementById('blank-feedback').classList.add('hidden');
+
+        const { tokens, targets } = buildPhrasalBlanks(item.en);
+        state.blankTargets = targets;
+
+        document.getElementById('blank-sentence').innerHTML = tokens.map((tok, idx) => {
+          const hit = targets.find(t => t.tokenIdx === idx);
+          if (hit) {
+            return '<span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-900 font-bold border border-indigo-300">[' + hit.num + '] ____</span>';
+          }
+          return '<span>' + escapeHtml(tok) + '</span>';
+        }).join(' ');
+
+        document.getElementById('blank-inputs').innerHTML = targets.map(t => (
+          '<div class="flex items-center gap-2">' +
+            '<span class="text-xs font-bold text-indigo-700 w-14 shrink-0">빈칸 ' + t.num + '</span>' +
+            '<input data-blank-num="' + t.num + '" type="text" placeholder="구동사/단어 입력" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm" />' +
+            '<button type="button" data-action="stt-blank" data-blank-num="' + t.num + '" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 shrink-0">🎤 말하기</button>' +
+          '</div>'
+        )).join('');
+      }
+
+      function checkBlank() {
+        const item = state.blankQueue[state.blankIndex];
+        if (!item) return;
+        let allOk = true;
+        const details = [];
+        state.blankTargets.forEach(t => {
+          const input = document.querySelector('#view-blank [data-blank-num="' + t.num + '"]');
+          const val = input ? input.value.trim() : '';
+          const ok = normalizeText(val) === normalizeText(t.answer);
+          if (!ok) allOk = false;
+          details.push('빈칸 ' + t.num + ': ' + (ok ? '정답' : '오답 (정답: ' + t.answer + ')'));
+        });
+
+        const target = state.sentences.find(s => s.id === item.id);
+        if (target) {
+          if (allOk) target.correctCount = (target.correctCount || 0) + 1;
+          else target.wrongCount = (target.wrongCount || 0) + 1;
         }
         saveState();
-        updateStats();
+
+        const fb = document.getElementById('blank-feedback');
+        fb.className = 'p-3.5 rounded-xl border text-sm space-y-1 ' + (allOk ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900');
+        fb.innerHTML = '<div class="font-bold">' + (allOk ? '모두 정답입니다!' : '일부 빈칸이 틀렸습니다.') + '</div><div>' + escapeHtml(details.join(' · ')) + '</div><div class="text-xs opacity-80">전체 문장: ' + escapeHtml(item.en) + '</div>';
+        fb.classList.remove('hidden');
       }
 
-      function allocateManualSource() {
+      // 2. 플래시카드 (한 -> 영)
+      function initFlashQueue() {
+        state.flashQueue = shuffle(getFilteredBySource(state.flashSource));
+        state.flashIndex = 0;
+        if (!state.flashQueue.length) {
+          document.getElementById('flash-empty').classList.remove('hidden');
+          document.getElementById('flash-card-wrap').classList.add('hidden');
+          document.getElementById('flash-progress').textContent = '0 / 0';
+          return;
+        }
+        document.getElementById('flash-empty').classList.add('hidden');
+        document.getElementById('flash-card-wrap').classList.remove('hidden');
+        renderFlashItem();
+      }
+
+      function renderFlashItem() {
+        const item = state.flashQueue[state.flashIndex];
+        if (!item) return;
+        document.getElementById('flash-inner').classList.remove('is-flipped');
+        document.getElementById('flash-progress').textContent = (state.flashIndex + 1) + ' / ' + state.flashQueue.length;
+        document.getElementById('flash-source').textContent = item.source || '수동입력';
+        document.getElementById('flash-ko').textContent = item.ko;
+        document.getElementById('flash-en').textContent = item.en;
+        document.getElementById('flash-ko-back').textContent = item.ko;
+      }
+
+      // 3. 오답 복습
+      function initReviewQueue() {
+        const pool = state.sentences
+          .filter(s => (s.wrongCount || 0) > 0)
+          .sort((a, b) => (b.wrongCount || 0) - (a.wrongCount || 0));
+        state.reviewQueue = pool;
+        state.reviewIndex = 0;
+        if (!pool.length) {
+          document.getElementById('review-empty').classList.remove('hidden');
+          document.getElementById('review-card').classList.add('hidden');
+          document.getElementById('review-progress').textContent = '0 / 0';
+          return;
+        }
+        document.getElementById('review-empty').classList.add('hidden');
+        document.getElementById('review-card').classList.remove('hidden');
+        renderReviewItem();
+      }
+
+      function renderReviewItem() {
+        const item = state.reviewQueue[state.reviewIndex];
+        if (!item) return;
+        document.getElementById('review-progress').textContent = (state.reviewIndex + 1) + ' / ' + state.reviewQueue.length;
+        document.getElementById('review-source').textContent = item.source || '수동입력';
+        document.getElementById('review-wrong-count').textContent = '오답 ' + (item.wrongCount || 0) + '회';
+        document.getElementById('review-ko').textContent = item.ko;
+        document.getElementById('review-feedback').classList.add('hidden');
+
+        const { tokens, targets } = buildPhrasalBlanks(item.en);
+        state.reviewTargets = targets;
+
+        document.getElementById('review-sentence').innerHTML = tokens.map((tok, idx) => {
+          const hit = targets.find(t => t.tokenIdx === idx);
+          if (hit) {
+            return '<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-900 font-bold border border-rose-300">[' + hit.num + '] ____</span>';
+          }
+          return '<span>' + escapeHtml(tok) + '</span>';
+        }).join(' ');
+
+        document.getElementById('review-inputs').innerHTML = targets.map(t => (
+          '<div class="flex items-center gap-2">' +
+            '<span class="text-xs font-bold text-rose-700 w-14 shrink-0">빈칸 ' + t.num + '</span>' +
+            '<input data-review-num="' + t.num + '" type="text" placeholder="구동사/단어 입력" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm" />' +
+          '</div>'
+        )).join('');
+      }
+
+      function checkReview() {
+        const item = state.reviewQueue[state.reviewIndex];
+        if (!item) return;
+        let allOk = true;
+        state.reviewTargets.forEach(t => {
+          const input = document.querySelector('#view-review [data-review-num="' + t.num + '"]');
+          const val = input ? input.value.trim() : '';
+          if (normalizeText(val) !== normalizeText(t.answer)) allOk = false;
+        });
+
+        const target = state.sentences.find(s => s.id === item.id);
+        if (target) {
+          if (allOk) target.wrongCount = Math.max(0, (target.wrongCount || 1) - 1);
+          else target.wrongCount = (target.wrongCount || 0) + 1;
+        }
+        saveState();
+
+        const fb = document.getElementById('review-feedback');
+        fb.className = 'p-3.5 rounded-xl border text-sm space-y-1 ' + (allOk ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900');
+        fb.innerHTML = '<div class="font-bold">' + (allOk ? '복습 성공! 오답 횟수가 줄었습니다.' : '다시 확인해 보세요.') + '</div><div>정답 문장: ' + escapeHtml(item.en) + '</div>';
+        fb.classList.remove('hidden');
+      }
+
+      // STT
+      function startStt(inputEl, btnEl) {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          showError('이 브라우저는 음성 인식(STT)을 지원하지 않습니다.');
+          return;
+        }
+        if (state.recognition) {
+          try { state.recognition.stop(); } catch (_) {}
+        }
+        const rec = new SpeechRec();
+        rec.lang = 'en-US';
+        rec.interimResults = false;
+        state.recognition = rec;
+        state.activeSttBtn = btnEl;
+        if (btnEl) btnEl.classList.add('listening-pulse');
+
+        rec.onresult = function (ev) {
+          inputEl.value = (ev.results[0][0].transcript || '').trim();
+        };
+        rec.onerror = function (ev) {
+          showError('음성 인식 오류: ' + (ev.error || '다시 시도해 주세요.'));
+        };
+        rec.onend = function () {
+          if (state.activeSttBtn) state.activeSttBtn.classList.remove('listening-pulse');
+          state.activeSttBtn = null;
+        };
+        rec.start();
+      }
+
+      // 전체 문장 관리
+      function extractVideoId(url) {
+        if (!url) return '';
+        const m = url.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{6,})/);
+        return m ? m[1] : '';
+      }
+
+      function getOrCreateYtSource(url) {
+        const vid = extractVideoId(url) || url.trim();
+        if (!vid) {
+          state.ytCounter += 1;
+          return '유튜브 v' + state.ytCounter;
+        }
+        if (state.ytSourceMap[vid]) return state.ytSourceMap[vid];
+        state.ytCounter += 1;
+        const label = '유튜브 v' + state.ytCounter;
+        state.ytSourceMap[vid] = label;
+        return label;
+      }
+
+      function getNextManualSource(customSource) {
+        const trimmed = (customSource || '').trim();
+        if (trimmed) return trimmed;
         state.manualCounter += 1;
         return '수동입력 v' + state.manualCounter;
       }
 
-      function extractVideoId(url) {
-        const u = String(url || '').trim();
-        const m = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
-        return m ? m[1] : '';
+      function parseLines(rawText, source) {
+        const lines = (rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const items = [];
+        for (const line of lines) {
+          const parts = line.split('|');
+          if (parts.length < 2) continue;
+          const en = parts[0].trim();
+          const ko = parts.slice(1).join('|').trim();
+          if (!en || !ko) continue;
+          items.push({ id: uid(), en, ko, source, wrongCount: 0, correctCount: 0 });
+        }
+        return items;
       }
 
-      function allocateYouTubeSource(videoId) {
-        if (videoId && state.ytMap[videoId]) {
-          return state.ytMap[videoId];
-        }
-        state.ytCounter += 1;
-        const name = '유튜브 v' + state.ytCounter;
-        if (videoId) state.ytMap[videoId] = name;
-        return name;
-      }
-
-      // Word-by-word diff: green match / red mismatch / amber missing
-      function renderWordDiff(userText, answerText) {
-        const uWords = normalizeForCompare(userText).split(' ').filter(Boolean);
-        const aWords = answerText.trim().split(/\s+/).filter(Boolean);
-        return aWords.map(function (w, i) {
-          const cleanA = normalizeForCompare(w);
-          const cleanU = uWords[i];
-          let cls = 'bg-amber-100 text-amber-800 border border-amber-200'; // missing
-          if (cleanU !== undefined) {
-            cls = cleanU === cleanA
-              ? 'bg-emerald-100 text-emerald-800'
-              : 'bg-rose-100 text-rose-700 underline decoration-rose-400';
-          }
-          return '<span class="px-1.5 py-0.5 rounded-lg text-xs font-bold ' + cls + '">' + escapeHtml(w) + '</span>';
-        }).join('');
-      }
-
-      function renderEmptyState(msg) {
-        return (
-          '<div class="bg-white border border-dashed border-slate-300 rounded-3xl p-8 text-center space-y-3">' +
-            '<p class="text-sm font-extrabold text-slate-700">' + escapeHtml(msg || '등록된 문장이 없습니다.') + '</p>' +
-            '<p class="text-xs text-slate-400">전체 문장 화면에서 문장이나 유튜브 링크를 추가해 주세요.</p>' +
-            '<button type="button" data-action="nav" data-view="list" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">전체 문장으로 이동</button>' +
-          '</div>'
-        );
-      }
-
-      // ==================== TTS & STT ====================
-      function speak(text) {
-        if (!('speechSynthesis' in window)) {
-          showToast('이 브라우저는 음성 듣기를 지원하지 않습니다.');
-          return;
-        }
-        try {
-          window.speechSynthesis.cancel();
-          const utt = new SpeechSynthesisUtterance(String(text || ''));
-          utt.lang = 'en-US';
-          utt.rate = state.ttsRate;
-          window.speechSynthesis.speak(utt);
-        } catch (err) {
-          showToast('음성을 재생할 수 없습니다.');
-        }
-      }
-
-      function startSTT(onResult, onStart, onEnd) {
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) {
-          showToast('이 브라우저는 음성 인식을 지원하지 않습니다.');
-          return;
-        }
-        try {
-          const rec = new SR();
-          rec.lang = 'en-US';
-          rec.interimResults = false;
-          rec.maxAlternatives = 1;
-          rec.onstart = function () { if (onStart) onStart(); };
-          rec.onresult = function (ev) {
-            const transcript = ev.results && ev.results[0] && ev.results[0][0]
-              ? ev.results[0][0].transcript
-              : '';
-            if (transcript && onResult) onResult(transcript);
-          };
-          rec.onerror = function () {
-            showToast('음성을 인식하지 못했습니다. 다시 시도해 주세요.');
-          };
-          rec.onend = function () { if (onEnd) onEnd(); };
-          rec.start();
-        } catch (err) {
-          showToast('음성 인식을 시작할 수 없습니다.');
-          if (onEnd) onEnd();
-        }
-      }
-
-      // ==================== STATS & NAVIGATION ====================
-      function updateStats() {
-        const total = state.sentences.length;
-        const mastered = state.sentences.filter(function (s) { return s.mastery || s.correctCount >= 3; }).length;
-        const wrong = state.sentences.filter(function (s) { return s.wrongCount > 0; }).length;
-
-        document.getElementById('stat-total').textContent = String(total);
-        document.getElementById('stat-mastered').textContent = String(mastered);
-        document.getElementById('stat-wrong').textContent = String(wrong);
-        document.getElementById('btn-toggle-rate').textContent = state.ttsRate.toFixed(1) + 'x';
-
-        const homeTotalBadge = document.getElementById('badge-home-total');
-        if (homeTotalBadge) homeTotalBadge.textContent = total + '문장';
-
-        const homeWrongBadge = document.getElementById('badge-home-wrong');
-        if (homeWrongBadge) {
-          homeWrongBadge.textContent = String(wrong);
-          homeWrongBadge.classList.toggle('hidden', wrong === 0);
-        }
-      }
-
-      function goView(viewName) {
-        const target = VIEWS.indexOf(viewName) !== -1 ? viewName : 'home';
-        VIEWS.forEach(function (v) {
-          const el = document.getElementById('view-' + v);
-          if (el) el.classList.toggle('hidden', v !== target);
-        });
-        const homeBtn = document.getElementById('btn-header-home');
-        if (homeBtn) homeBtn.classList.toggle('hidden', target === 'home');
-
-        updateStats();
-        if (target === 'full') initFull();
-        if (target === 'blank') initBlank();
-        if (target === 'wrong') initWrong();
-        if (target === 'flash') initFlash();
-        if (target === 'list') { renderSourceFilter(); renderSentenceList(); }
-      }
-
-      // ==================== GEMINI AI HELPER (v1.7 INSTANT RESPONSE) ====================
-      const AI_CHIP_PROMPTS = {
-        toeic: function (item) {
-          return (
-            '다음 영어 문장을 토익(TOEIC)과 관련하여 핵심 문법, 어휘, 출제 파트(Part 1~7) 포인트 중심으로 쉽게 설명해 주세요.\n\n' +
-            '문장: "' + item.en + '"\n뜻: "' + item.ko + '"'
-          );
-        },
-        memo: function (item) {
-          return (
-            '다음 영어 문장을 쉽게 암기하는 법(청킹, 연상법, 핵심 동사 패턴)을 알려주세요.\n\n' +
-            '문장: "' + item.en + '"\n뜻: "' + item.ko + '"'
-          );
-        },
-        context: function (item) {
-          return (
-            '다음 영어 문장이 주로 어떤 상황에서 쓰이는지와 격식/캐주얼 다른 표현 방법을 알려주세요.\n\n' +
-            '문장: "' + item.en + '"\n뜻: "' + item.ko + '"'
-          );
-        },
-        all: function (item) {
-          return (
-            '다음 영어 문장을 학습하려고 합니다.\n\n' +
-            '문장: "' + item.en + '"\n' +
-            '뜻: "' + item.ko + '"\n\n' +
-            '아래 3가지를 알기 쉽게 설명해 주세요:\n' +
-            '1. 해당 문장을 토익(TOEIC)과 관련하여 설명\n' +
-            '2. 쉽게 암기하는 법\n' +
-            '3. 어떤 상황에서 주로 쓰이는지와 다른 표현 방법'
-          );
-        }
-      };
-
-      function getGeminiApiKey() {
-        try { return (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim(); }
-        catch (err) { return ''; }
-      }
-
-      function saveGeminiApiKey(key) {
-        try { localStorage.setItem(GEMINI_KEY_STORAGE, String(key || '').trim()); }
-        catch (err) { /* ignore */ }
-      }
-
-      function analyzeSentenceFeatures(item) {
-        const en = String(item.en || '').trim();
-        const lower = en.toLowerCase();
-        const words = en.split(/\s+/).filter(Boolean);
-
-        const toeicNotes = [];
-        if (/\b(cut back on|come out with|put up with|came across|come across|get ahead|look down on|pick out|show off|set aside|hold off|give in|fall behind|figure out|do without|check out|check up on|get away with|look into|end up|ended up|work on|put together|move on|catch up on|count on|stand out|shop around|settle for|take up|taking up|take away|think it over|find out|give away|blend in|fill out|fit in|get around|mix up|point out|stick around|tap into|get across|come up with|pass out|pick up|pay off|walk away|look up|go ahead|pop up|set up|stop by|come down with|go around|mess up|bring up|rely on|care for|make out|run into|look after|miss out on|turn around|get by|work out|look up to|wear out|turn out|pull off|take on|fall for|turn down|get back to|settle down|take off|wrap up|go through|go away|carry on|get over|go against|hold back|run out of|stock up on|make up for|fall apart|get into|give up|stand up for|go over|take after|get along with|make up with|get together|call off|make up|stick to|go off|throw on|stand up to|leave out|keep up with|put off|sort out|throw away)\b/i.test(lower)) {
-          toeicNotes.push('구동사(동사+전치사/부사) 결합이 핵심입니다. 토익 Part 5/6에서 전치사 자리나 동사 어휘 문제로 자주 출제됩니다.');
-        }
-        if (/\b(will|would|should|could|can|may|might|must|going to|have to|need to)\b/i.test(lower)) {
-          toeicNotes.push('조동사·준조동사 뒤에는 반드시 동사원형이 오는 패턴을 체크해 두세요. Part 2/5에서 의도 파악 및 문법 포인트로 자주 등장합니다.');
-        }
-        if (/\b(have|has|had)\s+[a-z]+(ed|en)\b/i.test(lower) || /\bbeen\b/i.test(lower)) {
-          toeicNotes.push('완료 시제(have/has/had + p.p.) 구조입니다. 기간·경험을 나타내는 전치사(since, for)와 함께 출제되기 쉽습니다.');
-        }
-        if (/\b(if|when|once|before|after|until|because|although|though)\b/i.test(lower)) {
-          toeicNotes.push('접속사절과 주절의 시제 일치가 중요합니다. Part 5 접속사 vs 전치사 구분 문제에 대비하세요.');
-        }
-        if (!toeicNotes.length) {
-          toeicNotes.push('Part 2(질의응답)와 Part 3/4(대화·담화)에서 화자의 의도·태도를 묻는 문맥 표현으로 활용됩니다.');
-        }
-
-        const chunk1 = words.slice(0, Math.min(3, words.length)).join(' ');
-        const chunk2 = words.length > 3 ? words.slice(Math.min(3, words.length), Math.min(6, words.length)).join(' ') : '';
-        const chunk3 = words.length > 6 ? words.slice(6).join(' ') : '';
-        const chunks = [chunk1, chunk2, chunk3].filter(Boolean).map(function (c) { return '[' + c + ']'; }).join(' → ');
-        const keyWords = words.filter(function (w) { return w.length >= 4 && !STOP_WORDS.has(w.toLowerCase().replace(/[^a-z']/g, '')); }).slice(0, 3);
-
-        const isQuestion = en.indexOf('?') !== -1 || /^(do|does|did|have|has|can|could|will|would|should|how|what|why|where|when|who)\b/i.test(lower);
-        const contextText = isQuestion
-          ? '상대방의 의견·경험·가능 여부를 자연스럽게 묻는 질문 상황(일상 대화, 미팅, 스몰토크)에서 유용합니다.'
-          : '자신의 생각·계획·상태를 간단명료하게 전달하는 회화 및 비즈니스 스몰토크 상황에 잘 어울립니다.';
-        const altFormal = isQuestion
-          ? 'Would you mind letting me know ...? / Could you confirm ...?'
-          : 'I would appreciate it if we could ... / From my perspective, ...';
-        const altCasual = isQuestion
-          ? 'Hey, do you happen to know ...? / Any chance ...?'
-          : 'Honestly, I feel like ... / Let\'s just ...';
-
-        return { toeicNotes: toeicNotes, chunks: chunks, keyWords: keyWords, contextText: contextText, altFormal: altFormal, altCasual: altCasual };
-      }
-
-      function buildLocalChipAnswer(item, chipKey, customQuestion) {
-        const f = analyzeSentenceFeatures(item);
-        if (chipKey === 'toeic') {
-          return (
-            '**1. 토익(TOEIC) 관련 설명**\n' +
-            f.toeicNotes.map(function (n) { return '- ' + n; }).join('\n') +
-            '\n- 핵심 어휘 체크: ' + (f.keyWords.length ? f.keyWords.join(', ') : item.en) +
-            '\n- 실전 팁: 문장 전체 뜻("' + item.ko + '")을 Part 2/3/4 보기의 패러프레이징과 연결해 연습해 보세요.'
-          );
-        }
-        if (chipKey === 'memo') {
-          return (
-            '**2. 쉽게 암기하는 법**\n' +
-            '- 의미 덩어리(청킹)로 끊어 3번 소리 내어 읽어보세요: ' + f.chunks + '\n' +
-            '- 핵심 앵커 단어: **' + (f.keyWords.length ? f.keyWords.join(' / ') : item.en) + '**만 떠올려 나머지를 이어 붙여 보세요.\n' +
-            '- 연상 팁: 실제 상황에서 "' + item.ko + '"라고 말할 때 영어로 바로 내뱉는 상상을 5초만 해보세요.'
-          );
-        }
-        if (chipKey === 'context') {
-          return (
-            '**3. 주로 쓰이는 상황 & 다른 표현**\n' +
-            '- 사용 상황: ' + f.contextText + '\n' +
-            '- 격식 있는 표현(비즈니스): ' + f.altFormal + '\n' +
-            '- 캐주얼 표현(일상 회화): ' + f.altCasual
-          );
-        }
-        if (chipKey === 'custom' && customQuestion) {
-          return (
-            '**💬 질문에 대한 답변**\n' +
-            '- 질문: "' + customQuestion + '"\n' +
-            '- 대상 문장: **' + item.en + '** (' + item.ko + ')\n' +
-            '- 문장 포인트: ' + f.toeicNotes[0] + '\n' +
-            '- 청킹/기억 팁: ' + f.chunks + '\n' +
-            '- 활용 팁: ' + f.contextText + ' (실시간 Gemini 응답은 ⚙️ API 키 설정 후 이용할 수 있습니다.)'
-          );
-        }
-        return (
-          '**1. 토익(TOEIC) 관련 설명**\n' +
-          f.toeicNotes.map(function (n) { return '- ' + n; }).join('\n') +
-          '\n\n**2. 쉽게 암기하는 법**\n' +
-          '- 의미 덩어리로 끊어 소리 내어 3회 따라 읽어보세요: ' + f.chunks + '\n' +
-          '- 한국어 뜻("' + item.ko + '")을 떠올리며 핵심 동사와 뒷부분을 연결하세요.\n\n' +
-          '**3. 주로 쓰이는 상황 & 다른 표현**\n' +
-          '- ' + f.contextText + '\n' +
-          '- 격식: ' + f.altFormal + '\n' +
-          '- 캐주얼: ' + f.altCasual
-        );
-      }
-
-      function formatAiHtml(raw) {
-        return String(raw || '').split('\n').map(function (line) {
-          const trimmed = line.trim();
-          if (!trimmed) return '<div class="h-1.5"></div>';
-          let html = escapeHtml(trimmed)
-            .replace(/\*\*(.+?)\*\*/g, '<strong class="font-extrabold text-indigo-800">$1</strong>');
-          if (/^[-*•]\s+/.test(trimmed)) {
-            html = html.replace(/^[-*•]\s+/, '');
-            return '<div class="flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-700"><span class="text-indigo-500 font-bold">•</span><span class="flex-1">' + html + '</span></div>';
-          }
-          if (/^\*\*?\d+\./.test(trimmed) || /^\d+\.\s/.test(trimmed)) {
-            return '<p class="text-xs font-extrabold text-slate-900 pt-1">' + html + '</p>';
-          }
-          return '<p class="text-[11px] leading-relaxed text-slate-700">' + html + '</p>';
-        }).join('');
-      }
-
-      async function requestAiChip(mode, item, chipKey, customQuestion) {
-        const targetState = mode === 'wrong' ? wrongState : fullState;
-        const renderFn = mode === 'wrong' ? renderWrong : renderFull;
-        const promptFn = AI_CHIP_PROMPTS[chipKey];
-        const prompt = chipKey === 'custom'
-          ? '다음 영어 문장에 대한 질문입니다.\n문장: "' + item.en + '"\n뜻: "' + item.ko + '"\n질문: ' + customQuestion
-          : (promptFn ? promptFn(item) : AI_CHIP_PROMPTS.all(item));
-
-        targetState.aiOpen = true;
-        targetState.aiChip = chipKey;
-        targetState.aiPrompt = prompt;
-        if (chipKey === 'custom') targetState.aiCustom = customQuestion;
-
-        const apiKey = getGeminiApiKey();
-        if (!apiKey) {
-          targetState.aiLoading = false;
-          targetState.aiAnswer = buildLocalChipAnswer(item, chipKey, customQuestion);
-          renderFn();
-          return;
-        }
-
-        targetState.aiLoading = true;
-        targetState.aiAnswer = '';
-        renderFn();
-
-        try {
-          const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey);
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-          });
-          if (!res.ok) throw new Error('API request failed');
-          const data = await res.json();
-          const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
-            ? data.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join('\n').trim()
+      function renderSentencesView() {
+        const sources = Array.from(new Set(state.sentences.map(s => s.source || '수동입력')));
+        document.getElementById('source-chips').innerHTML = ['ALL', ...sources].map(src => {
+          const active = state.sourceFilter === src;
+          const label = src === 'ALL' ? '전체 (' + state.sentences.length + ')' : src;
+          const delBtn = src !== 'ALL'
+            ? ' <span data-action="delete-source" data-source="' + escapeAttr(src) + '" class="ml-1 text-rose-600 font-bold">×</span>'
             : '';
-          targetState.aiAnswer = text || buildLocalChipAnswer(item, chipKey, customQuestion);
-        } catch (err) {
-          targetState.aiAnswer = buildLocalChipAnswer(item, chipKey, customQuestion);
-        } finally {
-          targetState.aiLoading = false;
-          renderFn();
+          return '<button type="button" data-action="filter-source" data-source="' + escapeAttr(src) + '" class="px-2.5 py-1 rounded-full text-xs font-semibold border ' +
+            (active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300') + '">' +
+            escapeHtml(label) + delBtn + '</button>';
+        }).join('');
+
+        const list = state.sourceFilter === 'ALL'
+          ? state.sentences
+          : state.sentences.filter(s => (s.source || '수동입력') === state.sourceFilter);
+
+        document.getElementById('sentences-total-label').textContent = list.length + '개';
+        const listEl = document.getElementById('sentences-list');
+        if (!list.length) {
+          listEl.innerHTML = '<div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-sm text-slate-500">등록된 문장이 없습니다.</div>';
+          return;
         }
-      }
-
-      function renderAiPanel(mode, targetState, item) {
-        if (!targetState.aiOpen) return '';
-        const prefix = mode === 'wrong' ? 'wrong' : 'full';
-        const hasKey = Boolean(getGeminiApiKey());
-        const activeChip = targetState.aiChip || 'all';
-
-        function chipClass(key) {
-          return activeChip === key
-            ? 'px-2.5 py-1.5 rounded-xl bg-indigo-600 text-white border border-indigo-600 text-[11px] font-bold shadow-sm transition'
-            : 'px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 text-[11px] font-bold transition';
-        }
-
-        return (
-          '<div class="bg-white border border-indigo-100 rounded-2xl p-3 space-y-2.5 text-left fade-in">' +
-            '<div class="flex flex-wrap items-center justify-between gap-1.5">' +
-              '<span class="text-[11px] font-extrabold text-indigo-700">✨ 제미나이에게 물어보기</span>' +
-              '<button type="button" data-action="' + prefix + '-ai-toggle-key" class="text-[10px] font-bold text-slate-400 hover:text-indigo-600">' +
-                (hasKey ? '🔑 API 연결됨' : '⚙️ API 키 설정') +
-              '</button>' +
+        listEl.innerHTML = list.map(s => (
+          '<div class="bg-white border border-slate-200 rounded-xl p-3.5 flex items-start justify-between gap-3">' +
+            '<div class="min-w-0 space-y-1">' +
+              '<div class="flex items-center gap-2 text-[11px] text-slate-400">' +
+                '<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">' + escapeHtml(s.source || '수동입력') + '</span>' +
+                (s.wrongCount ? '<span class="text-rose-600 font-semibold">오답 ' + s.wrongCount + '</span>' : '') +
+              '</div>' +
+              '<p class="text-sm font-bold text-slate-900 break-words">' + escapeHtml(s.en) + '</p>' +
+              '<p class="text-xs text-slate-600 break-words">' + escapeHtml(s.ko) + '</p>' +
             '</div>' +
-
-            (targetState.aiKeyOpen
-              ? '<div class="flex gap-1.5 bg-slate-50 border border-slate-200 rounded-xl p-2">' +
-                  '<input id="' + prefix + '-ai-key-input" type="password" placeholder="Gemini API 키 입력 (선택 사항)" value="' + escapeHtml(getGeminiApiKey()) + '" ' +
-                    'class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] focus:outline-none focus:ring-2 focus:ring-indigo-500" />' +
-                  '<button type="button" data-action="' + prefix + '-ai-save-key" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-bold">저장</button>' +
-                '</div>'
-              : '') +
-
-            '<div class="flex flex-wrap gap-1.5">' +
-              '<button type="button" data-action="' + prefix + '-ai-chip" data-chip="toeic" class="' + chipClass('toeic') + '">1. 토익(TOEIC) 관련 설명</button>' +
-              '<button type="button" data-action="' + prefix + '-ai-chip" data-chip="memo" class="' + chipClass('memo') + '">2. 쉽게 암기하는 법</button>' +
-              '<button type="button" data-action="' + prefix + '-ai-chip" data-chip="context" class="' + chipClass('context') + '">3. 주로 쓰이는 상황 &amp; 다른 표현</button>' +
-              '<button type="button" data-action="' + prefix + '-ai-chip" data-chip="all" class="' + chipClass('all') + '">3가지 한번에 보기</button>' +
+            '<div class="flex items-center gap-1.5 shrink-0">' +
+              '<button type="button" data-action="edit-sentence" data-id="' + escapeAttr(s.id) + '" class="px-2 py-1 rounded-lg text-xs bg-slate-100 hover:bg-slate-200 text-slate-700">수정</button>' +
+              '<button type="button" data-action="delete-sentence" data-id="' + escapeAttr(s.id) + '" class="px-2 py-1 rounded-lg text-xs bg-rose-50 hover:bg-rose-100 text-rose-700">삭제</button>' +
             '</div>' +
-
-            '<div class="bg-indigo-50/40 border border-indigo-100 rounded-xl p-3 space-y-1 min-h-[76px]">' +
-              (targetState.aiLoading
-                ? '<div class="flex items-center justify-center gap-2 py-4 text-xs font-bold text-indigo-600">' +
-                    '<span class="w-3.5 h-3.5 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin"></span>' +
-                    '<span>답변 생성 중...</span>' +
-                  '</div>'
-                : formatAiHtml(targetState.aiAnswer || buildLocalChipAnswer(item, activeChip, targetState.aiCustom))) +
-            '</div>' +
-
-            '<div class="flex gap-1.5">' +
-              '<input id="' + prefix + '-ai-custom" type="text" placeholder="직접 궁금한 점을 입력해 보세요..." value="' + escapeHtml(targetState.aiCustom || '') + '" ' +
-                'class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-[11px] focus:outline-none focus:ring-2 focus:ring-indigo-500" />' +
-              '<button type="button" data-action="' + prefix + '-ai-ask" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold whitespace-nowrap">질문하기</button>' +
-            '</div>' +
-
-            '<button type="button" data-action="' + prefix + '-ai-copy-open" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">' +
-              '질문 복사 &amp; Gemini 열기' +
-            '</button>' +
           '</div>'
-        );
+        )).join('');
       }
 
-      // ==================== MODE 1: 통문장 암기 (full) ====================
-      function initFull() {
-        const body = document.getElementById('full-body');
-        if (!state.sentences.length) {
-          body.innerHTML = renderEmptyState();
-          return;
+      function closeModals() {
+        ['modal-add', 'modal-yt', 'modal-voice'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      }
+
+      function openAddModal(editId) {
+        closeModals();
+        const editInput = document.getElementById('edit-sentence-id');
+        const srcInput = document.getElementById('add-source-input');
+        const bulkInput = document.getElementById('add-bulk-input');
+        const titleEl = document.getElementById('add-modal-title');
+        if (editId) {
+          const item = state.sentences.find(s => s.id === editId);
+          if (!item) return;
+          titleEl.textContent = '문장 수정';
+          editInput.value = item.id;
+          srcInput.value = item.source || '';
+          bulkInput.value = item.en + ' | ' + item.ko;
+        } else {
+          titleEl.textContent = '문장 추가';
+          editInput.value = '';
+          srcInput.value = '';
+          bulkInput.value = '';
         }
-        const countSel = document.getElementById('full-count');
-        fullState = {
-          deck: pickDeck(state.sentences, countSel ? countSel.value : '7'),
-          idx: 0, input: '', checked: false, showAnswer: false, isCorrect: false,
-          aiOpen: false, aiLoading: false, aiAnswer: '', aiPrompt: '', aiCustom: '', aiChip: 'all', aiKeyOpen: false
-        };
-        renderFull();
+        document.getElementById('modal-add').classList.remove('hidden');
       }
 
-      function renderFull() {
-        const body = document.getElementById('full-body');
-        if (!fullState.deck.length) { body.innerHTML = renderEmptyState(); return; }
-        if (fullState.idx >= fullState.deck.length) {
-          body.innerHTML =
-            '<div class="bg-white border border-slate-200/80 rounded-3xl p-8 text-center space-y-4 shadow-sm">' +
-              '<p class="text-2xl">🎉</p>' +
-              '<p class="text-base font-black text-slate-900">통문장 암기 완료!</p>' +
-              '<p class="text-xs text-slate-500">' + fullState.deck.length + '문장을 모두 학습했습니다.</p>' +
-              '<button type="button" data-action="full-restart" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">다시 학습하기</button>' +
-            '</div>';
-          return;
-        }
-
-        const item = fullState.deck[fullState.idx];
-        body.innerHTML =
-          '<div class="bg-white border border-slate-200/80 rounded-3xl p-5 shadow-sm space-y-4">' +
-            '<div class="flex items-center justify-between text-[11px] font-bold text-slate-400">' +
-              '<span>' + (fullState.idx + 1) + ' / ' + fullState.deck.length + '</span>' +
-              '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">' + escapeHtml(item.source) + '</span>' +
-            '</div>' +
-
-            '<div class="py-3 text-center space-y-1.5">' +
-              '<p class="text-lg sm:text-xl font-black text-slate-900 leading-snug">' + escapeHtml(item.ko) + '</p>' +
-              (item.wrongCount > 0 ? '<p class="text-[11px] font-bold text-rose-500">오답 ' + item.wrongCount + '회</p>' : '') +
-            '</div>' +
-
-            '<div class="space-y-2">' +
-              '<textarea id="full-input" rows="2" placeholder="영어 문장 전체를 입력하거나 음성 입력을 눌러보세요..." ' +
-                (fullState.checked ? 'disabled ' : '') +
-                'class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">' +
-                escapeHtml(fullState.input) +
-              '</textarea>' +
-              '<div class="flex gap-2">' +
-                '<button type="button" data-action="full-stt" ' + (fullState.checked ? 'disabled ' : '') +
-                  'class="flex-1 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition">🎤 음성 입력</button>' +
-                '<button type="button" data-action="speak-text" data-text="' + escapeHtml(item.en) + '" ' +
-                  'class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">🔊 듣기</button>' +
-              '</div>' +
-            '</div>' +
-
-            (!fullState.checked
-              ? '<div class="grid grid-cols-3 gap-2">' +
-                  '<button type="button" data-action="full-check" class="col-span-2 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold">채점하기</button>' +
-                  '<button type="button" data-action="full-show-answer" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">정답 보기</button>' +
-                '</div>' +
-                (fullState.showAnswer
-                  ? '<div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-center fade-in">' +
-                      '<p class="text-[11px] font-bold text-slate-400">정답</p>' +
-                      '<p class="text-sm font-extrabold text-slate-900 mt-0.5">' + escapeHtml(item.en) + '</p>' +
-                    '</div>'
-                  : '')
-              : '<div class="p-4 rounded-2xl ' + (fullState.isCorrect ? 'bg-emerald-50 border border-emerald-200' : 'bg-rose-50 border border-rose-200') + ' space-y-3 fade-in">' +
-                  '<p class="text-xs font-extrabold ' + (fullState.isCorrect ? 'text-emerald-700' : 'text-rose-700') + '">' +
-                    (fullState.isCorrect ? '정답입니다! 완벽해요.' : '아쉽네요! 단어별 피드백을 확인해 보세요.') +
-                  '</p>' +
-                  '<p class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">' + escapeHtml(item.en) + '</p>' +
-                  '<div class="flex flex-wrap gap-1 pt-0.5">' + renderWordDiff(fullState.input, item.en) + '</div>' +
-                  '<div class="grid grid-cols-2 gap-2 pt-1">' +
-                    '<button type="button" data-action="full-retry" class="py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-extrabold">다시 입력</button>' +
-                    '<button type="button" data-action="full-next" class="py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold">다음 문제</button>' +
-                  '</div>' +
-                '</div>'
-            ) +
-
-            '<div class="pt-1 border-t border-slate-100 space-y-2.5">' +
-              '<button type="button" data-action="full-toggle-ai" class="w-full py-2.5 rounded-xl bg-indigo-50/70 hover:bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-100">' +
-                '✨ 제미나이에게 물어보기' +
-              '</button>' +
-              renderAiPanel('full', fullState, item) +
-            '</div>' +
-          '</div>';
+      function openYtModal() {
+        closeModals();
+        document.getElementById('yt-url-input').value = '';
+        document.getElementById('yt-lines-input').value = '';
+        document.getElementById('yt-source-preview').textContent = '출처 자동 배정: 유튜브 v' + (state.ytCounter + 1);
+        document.getElementById('modal-yt').classList.remove('hidden');
       }
 
-      // ==================== MODE 2: 빈칸 퀴즈 (blank) ====================
-      function buildMultiBlank(item) {
-        const tokens = [];
-        const re = /[a-zA-Z']+/g;
-        let m;
-        while ((m = re.exec(item.en)) !== null) {
-          tokens.push({ word: m[0], start: m.index, end: m.index + m[0].length });
-        }
-        const meaningful = tokens.filter(function (t) { return t.word.length >= 3 && !STOP_WORDS.has(t.word.toLowerCase()); });
-        const pool = meaningful.length >= 2 ? meaningful : tokens.filter(function (t) { return t.word.length >= 2; });
-        const usable = pool.length ? pool : tokens;
-
-        let desired = 2;
-        if (usable.length >= 8) desired = 4;
-        else if (usable.length >= 5) desired = 3;
-        else desired = Math.min(2, usable.length);
-
-        const picked = shuffle(usable).slice(0, desired).sort(function (a, b) { return a.start - b.start; });
-        let masked = '';
-        let cursor = 0;
-        picked.forEach(function (tok, i) {
-          masked += item.en.slice(cursor, tok.start) + '(' + (i + 1) + ') _____';
-          cursor = tok.end;
-        });
-        masked += item.en.slice(cursor);
-
-        return { targets: picked.map(function (p) { return p.word; }), masked: masked };
+      function openVoiceModal() {
+        closeModals();
+        syncVoiceUI();
+        document.getElementById('modal-voice').classList.remove('hidden');
       }
 
-      function initBlank() {
-        const body = document.getElementById('blank-body');
-        if (!state.sentences.length) {
-          body.innerHTML = renderEmptyState();
-          return;
-        }
-        const countSel = document.getElementById('blank-count');
-        blankState.deck = pickDeck(state.sentences, countSel ? countSel.value : '7');
-        blankState.idx = 0;
-        setupBlankQuestion();
-      }
-
-      function setupBlankQuestion() {
-        if (!blankState.deck.length || blankState.idx >= blankState.deck.length) {
-          renderBlank();
-          return;
-        }
-        const built = buildMultiBlank(blankState.deck[blankState.idx]);
-        blankState.targets = built.targets;
-        blankState.masked = built.masked;
-        blankState.inputs = built.targets.map(function () { return ''; });
-        blankState.focusedIdx = 0;
-        blankState.answered = false;
-        blankState.results = [];
-        renderBlank();
-      }
-
-      function renderBlank() {
-        const body = document.getElementById('blank-body');
-        if (!blankState.deck.length) { body.innerHTML = renderEmptyState(); return; }
-        if (blankState.idx >= blankState.deck.length) {
-          body.innerHTML =
-            '<div class="bg-white border border-slate-200/80 rounded-3xl p-8 text-center space-y-4 shadow-sm">' +
-              '<p class="text-2xl">🎉</p>' +
-              '<p class="text-base font-black text-slate-900">빈칸 퀴즈 완료!</p>' +
-              '<button type="button" data-action="blank-restart" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">다시 풀기</button>' +
-            '</div>';
-          return;
-        }
-
-        const item = blankState.deck[blankState.idx];
-        const allOk = blankState.answered && blankState.results.every(Boolean);
-
-        const inputsHtml = blankState.targets.map(function (target, i) {
-          const res = blankState.answered ? blankState.results[i] : null;
-          const borderCls = res === true ? 'border-emerald-400 bg-emerald-50 text-emerald-800'
-            : res === false ? 'border-rose-400 bg-rose-50 text-rose-800'
-            : 'border-slate-200 bg-white';
-          return (
-            '<div class="space-y-1">' +
-              '<label class="block text-[11px] font-bold text-slate-500">빈칸 ' + (i + 1) + '</label>' +
-              '<div class="flex gap-1.5">' +
-                '<input type="text" data-blank-idx="' + i + '" value="' + escapeHtml(blankState.inputs[i] || '') + '" ' +
-                  'placeholder="단어 ' + (i + 1) + '" autocomplete="off" ' + (blankState.answered ? 'disabled ' : '') +
-                  'class="blank-multi-input flex-1 min-w-0 px-3 py-2 rounded-xl border ' + borderCls + ' text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />' +
-                '<button type="button" data-action="blank-stt-one" data-idx="' + i + '" ' + (blankState.answered ? 'disabled ' : '') +
-                  'title="음성 입력" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold shrink-0">🎤 말하기</button>' +
-              '</div>' +
-              (res === false ? '<p class="text-[11px] font-bold text-rose-600">정답: ' + escapeHtml(target) + '</p>' : '') +
-            '</div>'
-          );
-        }).join('');
-
-        body.innerHTML =
-          '<div class="bg-white border border-slate-200/80 rounded-3xl p-5 shadow-sm space-y-4">' +
-            '<div class="flex items-center justify-between text-[11px] font-bold text-slate-400">' +
-              '<span>' + (blankState.idx + 1) + ' / ' + blankState.deck.length + '</span>' +
-              '<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">빈칸 ' + blankState.targets.length + '개</span>' +
-            '</div>' +
-
-            '<div class="text-center space-y-2 py-2">' +
-              '<p class="text-base sm:text-lg font-extrabold text-slate-900 leading-relaxed">' + escapeHtml(blankState.masked) + '</p>' +
-              '<p class="text-xs font-semibold text-slate-500">' + escapeHtml(item.ko) + '</p>' +
-            '</div>' +
-
-            '<div class="space-y-2.5">' + inputsHtml + '</div>' +
-
-            '<div class="flex gap-2">' +
-              '<button type="button" data-action="speak-text" data-text="' + escapeHtml(item.en) + '" ' +
-                'class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">🔊 문장 듣기</button>' +
-            '</div>' +
-
-            (!blankState.answered
-              ? '<button type="button" data-action="blank-check" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">채점하기</button>'
-              : '<div class="p-3.5 rounded-2xl ' + (allOk ? 'bg-emerald-50 border border-emerald-200' : 'bg-rose-50 border border-rose-200') + ' space-y-2 fade-in">' +
-                  '<p class="text-xs font-extrabold ' + (allOk ? 'text-emerald-700' : 'text-rose-700') + '">' +
-                    (allOk ? '모든 빈칸 정답입니다!' : '맞은 개수: ' + blankState.results.filter(Boolean).length + ' / ' + blankState.targets.length) +
-                  '</p>' +
-                  '<p class="text-xs text-slate-800 font-bold">' + escapeHtml(item.en) + '</p>' +
-                  '<button type="button" data-action="blank-next" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">다음 문제</button>' +
-                '</div>'
-            ) +
-          '</div>';
-      }
-
-      // ==================== MODE 3: 오답 복습 (wrong) ====================
-      function initWrong() {
-        const list = state.sentences
-          .filter(function (s) { return s.wrongCount > 0; })
-          .sort(function (a, b) { return b.wrongCount - a.wrongCount; });
-        wrongState = {
-          deck: list, idx: 0, input: '', checked: false, showAnswer: false, isCorrect: false,
-          aiOpen: false, aiLoading: false, aiAnswer: '', aiPrompt: '', aiCustom: '', aiChip: 'all', aiKeyOpen: false
-        };
-        renderWrong();
-      }
-
-      function renderWrong() {
-        const body = document.getElementById('wrong-body');
-        if (!state.sentences.length) {
-          body.innerHTML = renderEmptyState();
-          return;
-        }
-        if (!wrongState.deck.length) {
-          body.innerHTML = renderEmptyState('오답 노트가 비어 있습니다.');
-          return;
-        }
-        if (wrongState.idx >= wrongState.deck.length) {
-          body.innerHTML =
-            '<div class="bg-white border border-slate-200/80 rounded-3xl p-8 text-center space-y-4 shadow-sm">' +
-              '<p class="text-2xl">💪</p>' +
-              '<p class="text-base font-black text-slate-900">오답 복습 완료!</p>' +
-              '<button type="button" data-action="wrong-restart" class="px-5 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold">다시 복습</button>' +
-            '</div>';
-          return;
-        }
-
-        const item = wrongState.deck[wrongState.idx];
-        body.innerHTML =
-          '<div class="bg-white border border-slate-200/80 rounded-3xl p-5 shadow-sm space-y-4">' +
-            '<div class="flex items-center justify-between text-[11px] font-bold">' +
-              '<span class="text-slate-400">' + (wrongState.idx + 1) + ' / ' + wrongState.deck.length + '</span>' +
-              '<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-600">오답 ' + item.wrongCount + '회</span>' +
-            '</div>' +
-
-            '<p class="py-3 text-center text-lg sm:text-xl font-black text-slate-900">' + escapeHtml(item.ko) + '</p>' +
-
-            '<div class="space-y-2">' +
-              '<textarea id="wrong-input" rows="2" placeholder="영어 문장 전체를 입력하거나 음성 입력을 눌러보세요..." ' +
-                (wrongState.checked ? 'disabled ' : '') +
-                'class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">' +
-                escapeHtml(wrongState.input) +
-              '</textarea>' +
-              '<div class="flex gap-2">' +
-                '<button type="button" data-action="wrong-stt" ' + (wrongState.checked ? 'disabled ' : '') +
-                  'class="flex-1 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">🎤 음성 입력</button>' +
-                '<button type="button" data-action="speak-text" data-text="' + escapeHtml(item.en) + '" ' +
-                  'class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">🔊 듣기</button>' +
-              '</div>' +
-            '</div>' +
-
-            (!wrongState.checked
-              ? '<div class="grid grid-cols-3 gap-2">' +
-                  '<button type="button" data-action="wrong-check" class="col-span-2 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-extrabold">채점하기</button>' +
-                  '<button type="button" data-action="wrong-show-answer" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">정답 보기</button>' +
-                '</div>' +
-                (wrongState.showAnswer
-                  ? '<div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-center fade-in">' +
-                      '<p class="text-[11px] font-bold text-slate-400">정답</p>' +
-                      '<p class="text-sm font-extrabold text-slate-900 mt-0.5">' + escapeHtml(item.en) + '</p>' +
-                    '</div>'
-                  : '')
-              : '<div class="p-4 rounded-2xl ' + (wrongState.isCorrect ? 'bg-emerald-50 border border-emerald-200' : 'bg-rose-50 border border-rose-200') + ' space-y-3 fade-in">' +
-                  '<p class="text-xs font-extrabold ' + (wrongState.isCorrect ? 'text-emerald-700' : 'text-rose-700') + '">' +
-                    (wrongState.isCorrect ? '정답입니다! 완벽해요.' : '다시 한 번 확인해 보세요.') +
-                  '</p>' +
-                  '<p class="text-base font-extrabold text-slate-900">' + escapeHtml(item.en) + '</p>' +
-                  '<div class="flex flex-wrap gap-1 pt-0.5">' + renderWordDiff(wrongState.input, item.en) + '</div>' +
-                  '<div class="grid grid-cols-2 gap-2 pt-1">' +
-                    '<button type="button" data-action="wrong-retry" class="py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-extrabold">다시 입력</button>' +
-                    '<button type="button" data-action="wrong-next" class="py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold">다음 문제</button>' +
-                  '</div>' +
-                '</div>'
-            ) +
-
-            '<div class="pt-1 border-t border-slate-100 space-y-2.5">' +
-              '<button type="button" data-action="wrong-toggle-ai" class="w-full py-2.5 rounded-xl bg-indigo-50/70 hover:bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-100">' +
-                '✨ 제미나이에게 물어보기' +
-              '</button>' +
-              renderAiPanel('wrong', wrongState, item) +
-            '</div>' +
-          '</div>';
-      }
-
-      // ==================== MODE 4: 플래시카드 (flash: 한→영) ====================
-      function initFlash() {
-        const body = document.getElementById('flash-body');
-        if (!state.sentences.length) {
-          body.innerHTML = renderEmptyState();
-          return;
-        }
-        flashState = { deck: state.sentences.slice(), idx: 0, flipped: false };
-        renderFlash();
-      }
-
-      function renderFlash() {
-        const body = document.getElementById('flash-body');
-        if (!flashState.deck.length) { body.innerHTML = renderEmptyState(); return; }
-        const item = flashState.deck[flashState.idx];
-
-        body.innerHTML =
-          '<div class="space-y-4">' +
-            '<div class="flex items-center justify-between text-xs font-bold text-slate-400">' +
-              '<span>' + (flashState.idx + 1) + ' / ' + flashState.deck.length + '</span>' +
-              '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">' + escapeHtml(item.source) + '</span>' +
-            '</div>' +
-
-            '<div class="perspective cursor-pointer" data-action="flash-flip">' +
-              '<div class="flip-inner relative min-h-[220px] ' + (flashState.flipped ? 'is-flipped' : '') + '">' +
-                '<div class="flip-face absolute inset-0 bg-white border border-slate-200/80 rounded-3xl p-6 shadow-sm flex flex-col items-center justify-center text-center gap-3">' +
-                  '<span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">한국어 뜻 (터치해 뒤집기)</span>' +
-                  '<p class="text-xl font-black text-slate-900 leading-snug">' + escapeHtml(item.ko) + '</p>' +
-                '</div>' +
-                '<div class="flip-face flip-back absolute inset-0 bg-indigo-600 text-white rounded-3xl p-6 shadow-sm flex flex-col items-center justify-center text-center gap-4">' +
-                  '<span class="text-[10px] font-bold text-indigo-100 bg-white/15 px-2 py-0.5 rounded-full">영어 문장</span>' +
-                  '<p class="text-lg font-extrabold leading-snug">' + escapeHtml(item.en) + '</p>' +
-                  '<button type="button" data-action="speak-text" data-text="' + escapeHtml(item.en) + '" class="px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-bold">🔊 듣기</button>' +
-                '</div>' +
-              '</div>' +
-            '</div>' +
-
-            '<div class="grid grid-cols-2 gap-2">' +
-              '<button type="button" data-action="flash-mark-master" class="py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold">알았어요</button>' +
-              '<button type="button" data-action="flash-mark-wrong" class="py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">몰랐어요</button>' +
-            '</div>' +
-
-            '<div class="grid grid-cols-2 gap-2">' +
-              '<button type="button" data-action="flash-prev" class="py-3 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50">← 이전</button>' +
-              '<button type="button" data-action="flash-next" class="py-3 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50">다음 →</button>' +
-            '</div>' +
-          '</div>';
-      }
-
-      // ==================== MODE 5: 전체 문장 (list) ====================
-      function renderSourceFilter() {
-        const sel = document.getElementById('list-source-filter');
-        if (!sel) return;
-        const cur = sel.value;
-        const map = {};
-        state.sentences.forEach(function (s) {
-          map[s.source] = (map[s.source] || 0) + 1;
-        });
-        const sources = Object.keys(map);
-        sel.innerHTML = '<option value="all">전체 출처 (' + state.sentences.length + ')</option>' +
-          sources.map(function (src) {
-            return '<option value="' + escapeHtml(src) + '">' + escapeHtml(src) + ' (' + map[src] + ')</option>';
-          }).join('');
-        if (cur === 'all' || map[cur]) sel.value = cur;
-      }
-
-      function renderSentenceList() {
-        const searchEl = document.getElementById('list-search');
-        const filterEl = document.getElementById('list-source-filter');
-        const badgeEl = document.getElementById('list-count-badge');
-        const box = document.getElementById('list-items');
-        if (!box) return;
-
-        const q = ((searchEl && searchEl.value) || '').trim().toLowerCase();
-        const src = (filterEl && filterEl.value) || 'all';
-        const filtered = state.sentences.filter(function (s) {
-          if (src !== 'all' && s.source !== src) return false;
-          if (!q) return true;
-          return s.en.toLowerCase().indexOf(q) !== -1 || s.ko.toLowerCase().indexOf(q) !== -1;
-        });
-
-        if (badgeEl) badgeEl.textContent = filtered.length + '문장';
-
-        if (!state.sentences.length) {
-          box.innerHTML =
-            '<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-xs font-bold text-slate-400">' +
-              '아직 등록된 문장이 없습니다. 위에서 <span class="text-indigo-600">+ 문장 추가</span> 또는 <span class="text-rose-600">유튜브 추가</span>를 눌러보세요.' +
-            '</div>';
-          return;
-        }
-        if (!filtered.length) {
-          box.innerHTML = '<div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-400">검색 결과가 없습니다.</div>';
-          return;
-        }
-
-        box.innerHTML = filtered.map(function (s) {
-          return (
-            '<div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 shadow-sm space-y-2">' +
-              '<div class="flex items-start justify-between gap-2">' +
-                '<div class="min-w-0 flex-1">' +
-                  '<p class="text-sm font-extrabold text-slate-900 break-words">' + escapeHtml(s.en) + '</p>' +
-                  '<p class="text-xs text-slate-600 mt-0.5 break-words">' + escapeHtml(s.ko) + '</p>' +
-                '</div>' +
-                '<button type="button" data-action="speak-text" data-text="' + escapeHtml(s.en) + '" ' +
-                  'class="shrink-0 w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs flex items-center justify-center">🔊</button>' +
-              '</div>' +
-              '<div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100">' +
-                '<div class="flex items-center gap-1.5 flex-wrap">' +
-                  '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">' + escapeHtml(s.source) + '</span>' +
-                  ((s.mastery || s.correctCount >= 3) ? '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">마스터</span>' : '') +
-                  (s.wrongCount > 0 ? '<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 text-[10px] font-bold">오답 ' + s.wrongCount + '</span>' : '') +
-                '</div>' +
-                '<div class="flex items-center gap-1.5">' +
-                  '<button type="button" data-action="edit" data-id="' + escapeHtml(s.id) + '" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">수정</button>' +
-                  '<button type="button" data-action="delete" data-id="' + escapeHtml(s.id) + '" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold">삭제</button>' +
-                '</div>' +
-              '</div>' +
-            '</div>'
-          );
-        }).join('');
-      }
-
-      // ==================== YOUTUBE HELPERS ====================
-      function parseBatchLines(raw) {
-        return String(raw || '')
-          .split('\n')
-          .map(function (l) { return l.trim(); })
-          .filter(Boolean)
-          .map(function (line) {
-            const cleaned = line.replace(/^(\d+[\.\)]\s*|[-*•]\s*)/, '').trim();
-            if (cleaned.indexOf('|') !== -1) {
-              const parts = cleaned.split('|').map(function (p) { return p.trim(); });
-              if (parts[0]) return { en: parts[0], ko: parts[1] || '(뜻 직접 입력)' };
-            }
-            if (/[a-zA-Z]{2,}/.test(cleaned)) {
-              return { en: cleaned, ko: '(뜻 직접 입력)' };
-            }
-            return null;
-          })
-          .filter(Boolean);
-      }
-
-      function updateYtPreview(raw) {
-        const parsed = parseBatchLines(raw);
-        const badge = document.getElementById('yt-preview-count');
-        const listEl = document.getElementById('yt-preview-list');
-        if (badge) badge.textContent = parsed.length + '문장';
-        if (!listEl) return;
-        if (!parsed.length) {
-          listEl.classList.add('hidden');
-          listEl.innerHTML = '';
-          return;
-        }
-        listEl.classList.remove('hidden');
-        listEl.innerHTML = parsed.slice(0, 10).map(function (p, i) {
-          return '<div class="truncate"><span class="font-bold text-slate-400">' + (i + 1) + '.</span> <span class="font-semibold text-slate-800">' + escapeHtml(p.en) + '</span> <span class="text-slate-400">|</span> <span class="text-slate-600">' + escapeHtml(p.ko) + '</span></div>';
-        }).join('') + (parsed.length > 10 ? '<div class="text-slate-400 font-bold pt-0.5">외 ' + (parsed.length - 10) + '문장...</div>' : '');
-      }
-
-      async function fetchYouTubeTitle() {
-        const urlEl = document.getElementById('yt-url');
-        const statusEl = document.getElementById('yt-status');
-        const srcEl = document.getElementById('yt-source');
-        const url = (urlEl && urlEl.value.trim()) || '';
-        const vid = extractVideoId(url);
-        if (!vid) {
-          if (statusEl) statusEl.textContent = '올바른 유튜브 링크를 입력해 주세요.';
-          return;
-        }
-        if (statusEl) statusEl.textContent = '영상 제목을 불러오는 중...';
-        try {
-          const res = await fetch('https://noembed.com/embed?url=' + encodeURIComponent(url));
-          if (res.ok) {
-            const data = await res.json();
-            if (data && data.title) {
-              detectedYtTitle = data.title;
-              if (srcEl && !srcEl.value.trim()) {
-                srcEl.placeholder = '감지됨: ' + data.title.slice(0, 22) + '...';
-              }
-              if (statusEl) statusEl.textContent = '제목: ' + data.title;
-              return;
-            }
-          }
-        } catch (err) {
-          console.error('[fetchYouTubeTitle]', err);
-        }
-        if (statusEl) statusEl.textContent = '링크 확인 완료. 프롬프트 복사를 이용해 주세요.';
-      }
-
-      function exportJSON() {
-        const today = new Date().toISOString().slice(0, 10);
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'youtube-english-master-v1.7-backup-' + today + '.json';
-        a.click();
-        URL.revokeObjectURL(a.href);
-        showToast('JSON 백업을 저장했습니다.');
-      }
-
-      // ==================== SINGLE EVENT DELEGATION ====================
+      // 이벤트 위임
       document.addEventListener('click', function (e) {
         const btn = e.target.closest('[data-action]');
         if (!btn) return;
         const action = btn.dataset.action;
 
         switch (action) {
-          case 'nav':
-            goView(btn.dataset.view);
-            break;
-
-          case 'toggle-rate':
-            state.ttsRate = state.ttsRate === 1.0 ? 0.8 : 1.0;
+          case 'go-home': switchView('home'); break;
+          case 'open-view': switchView(btn.dataset.view || 'home'); break;
+          case 'dismiss-error': document.getElementById('error-banner').classList.add('hidden'); break;
+          case 'open-add-modal': openAddModal(null); break;
+          case 'edit-sentence': openAddModal(btn.dataset.id); break;
+          case 'open-yt-modal': openYtModal(); break;
+          case 'open-voice-modal': openVoiceModal(); break;
+          case 'close-modals': closeModals(); break;
+          case 'set-voice-gender':
+            state.voiceGender = btn.dataset.gender || 'male';
+            syncVoiceUI();
             saveState();
-            updateStats();
-            showToast('음성 속도: ' + state.ttsRate.toFixed(1) + 'x');
             break;
-
-          case 'speak-text':
-            e.stopPropagation();
-            if (btn.dataset.text) speak(btn.dataset.text);
+          case 'toggle-gender-quick':
+            state.voiceGender = state.voiceGender === 'male' ? 'female' : (state.voiceGender === 'female' ? 'auto' : 'male');
+            syncVoiceUI();
+            saveState();
             break;
-
-          case 'close-modal':
-            if (btn.dataset.modal) closeModal(btn.dataset.modal);
+          case 'test-voice':
+            speak('I need to cut back on coffee and wrap up early.');
             break;
-
-          case 'confirm-cancel':
-            confirmCallback = null;
-            closeModal('modal-confirm');
-            break;
-
-          case 'confirm-ok':
-            closeModal('modal-confirm');
-            if (typeof confirmCallback === 'function') {
-              const fn = confirmCallback;
-              confirmCallback = null;
-              fn();
-            }
-            break;
-
-          // --- 통문장 암기 ---
-          case 'full-restart':
-            initFull();
-            break;
-
-          case 'full-stt':
-            startSTT(
-              function (txt) {
-                fullState.input = txt.trim();
-                const el = document.getElementById('full-input');
-                if (el) el.value = fullState.input;
-              },
-              function () { btn.textContent = '🎤 듣는 중...'; },
-              function () { btn.textContent = '🎤 음성 입력'; }
-            );
-            break;
-
-          case 'full-show-answer':
-            fullState.showAnswer = !fullState.showAnswer;
-            renderFull();
-            break;
-
-          case 'full-check': {
-            const item = fullState.deck[fullState.idx];
-            if (!item) break;
-            const el = document.getElementById('full-input');
-            fullState.input = el ? el.value.trim() : fullState.input;
-            const ok = normalizeForCompare(fullState.input) === normalizeForCompare(item.en);
-            fullState.checked = true;
-            fullState.isCorrect = ok;
-            recordResult(item.id, ok);
-            renderFull();
-            break;
-          }
-
-          case 'full-retry':
-            fullState.checked = false;
-            fullState.isCorrect = false;
-            renderFull();
-            break;
-
-          case 'full-next':
-            fullState.idx += 1;
-            fullState.input = '';
-            fullState.checked = false;
-            fullState.showAnswer = false;
-            fullState.isCorrect = false;
-            fullState.aiOpen = false;
-            fullState.aiLoading = false;
-            fullState.aiAnswer = '';
-            fullState.aiPrompt = '';
-            fullState.aiCustom = '';
-            fullState.aiChip = 'all';
-            fullState.aiKeyOpen = false;
-            renderFull();
-            break;
-
-          case 'full-toggle-ai': {
-            const item = fullState.deck[fullState.idx];
-            fullState.aiOpen = !fullState.aiOpen;
-            if (fullState.aiOpen && item) {
-              requestAiChip('full', item, fullState.aiChip || 'all', fullState.aiCustom);
-            } else {
-              renderFull();
-            }
-            break;
-          }
-
-          case 'full-ai-chip': {
-            const item = fullState.deck[fullState.idx];
-            if (item) requestAiChip('full', item, btn.dataset.chip || 'all', '');
-            break;
-          }
-
-          case 'full-ai-toggle-key':
-            fullState.aiKeyOpen = !fullState.aiKeyOpen;
-            renderFull();
-            break;
-
-          case 'full-ai-save-key': {
-            const keyEl = document.getElementById('full-ai-key-input');
-            saveGeminiApiKey(keyEl ? keyEl.value : '');
-            fullState.aiKeyOpen = false;
-            showToast('API 키가 저장되었습니다.');
-            const item = fullState.deck[fullState.idx];
-            if (item) requestAiChip('full', item, fullState.aiChip || 'all', fullState.aiCustom);
-            else renderFull();
-            break;
-          }
-
-          case 'full-ai-ask': {
-            const item = fullState.deck[fullState.idx];
-            const el = document.getElementById('full-ai-custom');
-            const q = el ? el.value.trim() : '';
-            if (!q) { showToast('질문을 입력해 주세요.'); break; }
-            if (item) requestAiChip('full', item, 'custom', q);
-            break;
-          }
-
-          case 'full-ai-copy-open': {
-            const item = fullState.deck[fullState.idx];
-            const textToCopy = fullState.aiPrompt || (item ? AI_CHIP_PROMPTS.all(item) : '');
-            if (textToCopy) {
-              copyText(textToCopy);
-              showToast('질문을 복사했습니다. Gemini에 붙여넣어 보세요.');
-              window.open('https://gemini.google.com/app', '_blank', 'noopener');
-            }
-            break;
-          }
-
-          // --- 빈칸 퀴즈 ---
-          case 'blank-restart':
-            initBlank();
-            break;
-
-          case 'blank-stt-one': {
-            const idx = parseInt(btn.dataset.idx, 10) || 0;
-            startSTT(
-              function (txt) {
-                const spoken = (txt.match(/[a-zA-Z']+/g) || []).map(function (w) { return w.trim(); }).filter(Boolean);
-                if (!spoken.length) return;
-                blankState.inputs[idx] = spoken[0];
-                renderBlank();
-              },
-              function () { btn.textContent = '🎤 ...'; },
-              function () { btn.textContent = '🎤 말하기'; }
-            );
-            break;
-          }
-
-          case 'blank-check': {
-            const els = document.querySelectorAll('.blank-multi-input');
-            els.forEach(function (el) {
-              const i = parseInt(el.dataset.blankIdx, 10);
-              blankState.inputs[i] = el.value.trim();
-            });
-            blankState.results = blankState.targets.map(function (target, i) {
-              return (blankState.inputs[i] || '').toLowerCase() === target.toLowerCase();
-            });
-            const allOk = blankState.results.every(Boolean);
-            blankState.answered = true;
-            recordResult(blankState.deck[blankState.idx].id, allOk);
-            renderBlank();
-            break;
-          }
-
-          case 'blank-next':
-            blankState.idx += 1;
-            setupBlankQuestion();
-            break;
-
-          // --- 오답 복습 ---
-          case 'wrong-restart':
-            initWrong();
-            break;
-
-          case 'wrong-stt':
-            startSTT(
-              function (txt) {
-                wrongState.input = txt.trim();
-                const el = document.getElementById('wrong-input');
-                if (el) el.value = wrongState.input;
-              },
-              function () { btn.textContent = '🎤 듣는 중...'; },
-              function () { btn.textContent = '🎤 음성 입력'; }
-            );
-            break;
-
-          case 'wrong-show-answer':
-            wrongState.showAnswer = !wrongState.showAnswer;
-            renderWrong();
-            break;
-
-          case 'wrong-check': {
-            const item = wrongState.deck[wrongState.idx];
-            if (!item) break;
-            const el = document.getElementById('wrong-input');
-            wrongState.input = el ? el.value.trim() : wrongState.input;
-            const ok = normalizeForCompare(wrongState.input) === normalizeForCompare(item.en);
-            wrongState.checked = true;
-            wrongState.isCorrect = ok;
-            recordResult(item.id, ok);
-            renderWrong();
-            break;
-          }
-
-          case 'wrong-retry':
-            wrongState.checked = false;
-            wrongState.isCorrect = false;
-            renderWrong();
-            break;
-
-          case 'wrong-next':
-            wrongState.idx += 1;
-            wrongState.input = '';
-            wrongState.checked = false;
-            wrongState.showAnswer = false;
-            wrongState.isCorrect = false;
-            wrongState.aiOpen = false;
-            wrongState.aiLoading = false;
-            wrongState.aiAnswer = '';
-            wrongState.aiPrompt = '';
-            wrongState.aiCustom = '';
-            wrongState.aiChip = 'all';
-            wrongState.aiKeyOpen = false;
-            renderWrong();
-            break;
-
-          case 'wrong-toggle-ai': {
-            const item = wrongState.deck[wrongState.idx];
-            wrongState.aiOpen = !wrongState.aiOpen;
-            if (wrongState.aiOpen && item) {
-              requestAiChip('wrong', item, wrongState.aiChip || 'all', wrongState.aiCustom);
-            } else {
-              renderWrong();
-            }
-            break;
-          }
-
-          case 'wrong-ai-chip': {
-            const item = wrongState.deck[wrongState.idx];
-            if (item) requestAiChip('wrong', item, btn.dataset.chip || 'all', '');
-            break;
-          }
-
-          case 'wrong-ai-toggle-key':
-            wrongState.aiKeyOpen = !wrongState.aiKeyOpen;
-            renderWrong();
-            break;
-
-          case 'wrong-ai-save-key': {
-            const keyEl = document.getElementById('wrong-ai-key-input');
-            saveGeminiApiKey(keyEl ? keyEl.value : '');
-            wrongState.aiKeyOpen = false;
-            showToast('API 키가 저장되었습니다.');
-            const item = wrongState.deck[wrongState.idx];
-            if (item) requestAiChip('wrong', item, wrongState.aiChip || 'all', wrongState.aiCustom);
-            else renderWrong();
-            break;
-          }
-
-          case 'wrong-ai-ask': {
-            const item = wrongState.deck[wrongState.idx];
-            const el = document.getElementById('wrong-ai-custom');
-            const q = el ? el.value.trim() : '';
-            if (!q) { showToast('질문을 입력해 주세요.'); break; }
-            if (item) requestAiChip('wrong', item, 'custom', q);
-            break;
-          }
-
-          case 'wrong-ai-copy-open': {
-            const item = wrongState.deck[wrongState.idx];
-            const textToCopy = wrongState.aiPrompt || (item ? AI_CHIP_PROMPTS.all(item) : '');
-            if (textToCopy) {
-              copyText(textToCopy);
-              showToast('질문을 복사했습니다. Gemini에 붙여넣어 보세요.');
-              window.open('https://gemini.google.com/app', '_blank', 'noopener');
-            }
-            break;
-          }
-
-          // --- 플래시카드 ---
-          case 'flash-flip':
-            flashState.flipped = !flashState.flipped;
-            renderFlash();
-            break;
-
-          case 'flash-mark-master': {
-            const item = flashState.deck[flashState.idx];
-            if (item) {
-              const s = state.sentences.find(function (x) { return x.id === item.id; });
-              if (s) {
-                s.mastery = true;
-                s.wrongCount = Math.max(0, s.wrongCount - 1);
-                s.correctCount = Math.max(s.correctCount, 3);
-                saveState();
-                updateStats();
+          case 'save-manual-sentences': {
+            const editId = document.getElementById('edit-sentence-id').value;
+            const rawSrc = document.getElementById('add-source-input').value;
+            const rawBulk = document.getElementById('add-bulk-input').value;
+            if (editId) {
+              const parsed = parseLines(rawBulk, rawSrc.trim() || '수동입력');
+              const target = state.sentences.find(s => s.id === editId);
+              if (target && parsed[0]) {
+                target.en = parsed[0].en;
+                target.ko = parsed[0].ko;
+                target.source = rawSrc.trim() || target.source;
               }
-              showToast('마스터로 표시했습니다.');
-            }
-            flashState.idx = (flashState.idx + 1) % flashState.deck.length;
-            flashState.flipped = false;
-            renderFlash();
-            break;
-          }
-
-          case 'flash-mark-wrong': {
-            const item = flashState.deck[flashState.idx];
-            if (item) {
-              recordResult(item.id, false);
-              showToast('오답 노트에 추가했습니다.');
-            }
-            flashState.idx = (flashState.idx + 1) % flashState.deck.length;
-            flashState.flipped = false;
-            renderFlash();
-            break;
-          }
-
-          case 'flash-shuffle':
-            flashState.deck = shuffle(flashState.deck);
-            flashState.idx = 0;
-            flashState.flipped = false;
-            renderFlash();
-            break;
-
-          case 'flash-prev':
-            flashState.idx = (flashState.idx - 1 + flashState.deck.length) % flashState.deck.length;
-            flashState.flipped = false;
-            renderFlash();
-            break;
-
-          case 'flash-next':
-            flashState.idx = (flashState.idx + 1) % flashState.deck.length;
-            flashState.flipped = false;
-            renderFlash();
-            break;
-
-          // --- 전체 문장 CRUD ---
-          case 'open-add':
-            document.getElementById('modal-sentence-title').textContent = '문장 추가';
-            document.getElementById('edit-sentence-id').value = '';
-            document.getElementById('input-en').value = '';
-            document.getElementById('input-ko').value = '';
-            document.getElementById('input-source').value = '';
-            document.getElementById('modal-sentence').classList.remove('hidden');
-            break;
-
-          case 'edit': {
-            const s = state.sentences.find(function (x) { return x.id === btn.dataset.id; });
-            if (!s) break;
-            document.getElementById('modal-sentence-title').textContent = '문장 수정';
-            document.getElementById('edit-sentence-id').value = s.id;
-            document.getElementById('input-en').value = s.en;
-            document.getElementById('input-ko').value = s.ko;
-            document.getElementById('input-source').value = s.source || '';
-            document.getElementById('modal-sentence').classList.remove('hidden');
-            break;
-          }
-
-          case 'save-sentence': {
-            const id = document.getElementById('edit-sentence-id').value;
-            const en = document.getElementById('input-en').value.trim();
-            const ko = document.getElementById('input-ko').value.trim();
-            const srcInput = document.getElementById('input-source').value.trim();
-            if (!en || !ko) { showToast('영어 문장과 한국어 뜻을 모두 입력해 주세요.'); break; }
-            if (id) {
-              const target = state.sentences.find(function (x) { return x.id === id; });
-              if (target) {
-                target.en = en;
-                target.ko = ko;
-                target.source = srcInput || target.source;
-              }
-              showToast('문장을 수정했습니다.');
             } else {
-              state.sentences.unshift(normalizeSentenceObj({
-                en: en, ko: ko, source: srcInput || allocateManualSource()
-              }));
-              showToast('문장을 추가했습니다.');
+              const src = getNextManualSource(rawSrc);
+              const added = parseLines(rawBulk, src);
+              if (!added.length) {
+                showError('형식을 확인해 주세요: "영어 문장 | 한국어 해석"');
+                return;
+              }
+              state.sentences.unshift(...added);
             }
-            saveState(); updateStats(); renderSourceFilter(); renderSentenceList();
-            closeModal('modal-sentence');
+            saveState();
+            closeModals();
+            if (state.view === 'sentences') renderSentencesView();
             break;
           }
-
-          case 'delete': {
-            const id = btn.dataset.id;
-            openConfirm('이 문장을 삭제할까요?', function () {
-              state.sentences = state.sentences.filter(function (x) { return x.id !== id; });
-              saveState(); updateStats(); renderSourceFilter(); renderSentenceList();
-              showToast('삭제되었습니다.');
-            });
+          case 'yt-fetch-meta': {
+            const url = document.getElementById('yt-url-input').value.trim();
+            const vid = extractVideoId(url);
+            const existing = vid && state.ytSourceMap[vid];
+            document.getElementById('yt-source-preview').textContent = '출처 자동 배정: ' + (existing || ('유튜브 v' + (state.ytCounter + 1)));
             break;
           }
-
-          case 'delete-source': {
-            const src = document.getElementById('list-source-filter').value;
-            if (src === 'all') { showToast('삭제할 출처를 먼저 선택해 주세요.'); break; }
-            openConfirm('"' + src + '" 출처의 문장을 모두 삭제할까요?', function () {
-              state.sentences = state.sentences.filter(function (s) { return s.source !== src; });
-              saveState(); updateStats(); renderSourceFilter(); renderSentenceList();
-              showToast('"' + src + '" 문장을 삭제했습니다.');
-            });
-            break;
-          }
-
-          case 'delete-all':
-            if (!state.sentences.length) { showToast('삭제할 문장이 없습니다.'); break; }
-            openConfirm('등록된 모든 문장을 삭제할까요?', function () {
-              state.sentences = [];
-              saveState(); updateStats(); renderSourceFilter(); renderSentenceList();
-              showToast('모든 문장이 삭제되었습니다.');
-            });
-            break;
-
-          case 'export-json':
-            exportJSON();
-            break;
-
-          // --- 유튜브 추가 모달 ---
-          case 'open-youtube':
-            detectedYtTitle = '';
-            document.getElementById('yt-status').textContent = '';
-            updateYtPreview(document.getElementById('yt-lines').value);
-            document.getElementById('yt-modal').classList.remove('hidden');
-            break;
-
-          case 'yt-fetch-title':
-            fetchYouTubeTitle();
-            break;
-
           case 'yt-copy-prompt': {
-            const url = document.getElementById('yt-url').value.trim();
-            const titleLine = detectedYtTitle ? '영상 제목: ' + detectedYtTitle + '\n' : '';
-            const prompt =
-              '아래 유튜브 영상에서 영어 학습에 유용한 핵심 영어 문장을 뽑아 한국어 해석과 함께 정리해줘.\n' +
-              titleLine +
-              '영상 링크: ' + (url || '(여기에 링크 붙여넣기)') + '\n\n' +
-              '[출력 형식 규칙 - 반드시 지켜줘]\n' +
-              '- 한 줄에 하나씩 "영어 문장 | 한국어 해석" 형식으로만 출력해줘.\n' +
-              '- 번호, 불릿(-), 타임스탬프, 부가 설명 없이 결과 줄만 출력해줘.';
-            copyText(prompt);
-            showToast('프롬프트를 복사했습니다. Gemini에 붙여넣어 주세요.');
-            window.open('https://gemini.google.com/app', '_blank', 'noopener');
+            const url = document.getElementById('yt-url-input').value.trim();
+            const prompt = '아래 유튜브 영상에서 핵심 영어 문장을 뽑아 한 줄에 하나씩 "영어 문장 | 한국어 해석" 형식으로만 출력해줘.\n' + url;
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(prompt).catch(() => {});
             break;
           }
-
-          case 'yt-import': {
-            const parsed = parseBatchLines(document.getElementById('yt-lines').value);
-            if (!parsed.length) { showToast('"영어 문장 | 한국어 해석" 형식으로 한 줄 이상 입력해 주세요.'); break; }
-            const customSrc = document.getElementById('yt-source').value.trim();
-            const vid = extractVideoId(document.getElementById('yt-url').value.trim());
-            const src = customSrc || allocateYouTubeSource(vid);
-            parsed.forEach(function (p, i) {
-              state.sentences.unshift(normalizeSentenceObj({
-                id: 'yt_' + Date.now() + '_' + i,
-                en: p.en, ko: p.ko, source: src
-              }));
-            });
-            saveState(); updateStats(); renderSourceFilter(); renderSentenceList();
-            document.getElementById('yt-lines').value = '';
-            document.getElementById('yt-url').value = '';
-            document.getElementById('yt-source').value = '';
-            updateYtPreview('');
-            detectedYtTitle = '';
-            closeModal('yt-modal');
-            showToast('"' + src + '"에 ' + parsed.length + '문장을 추가했습니다.');
+          case 'save-yt-sentences': {
+            const url = document.getElementById('yt-url-input').value.trim();
+            const lines = document.getElementById('yt-lines-input').value;
+            const src = getOrCreateYtSource(url);
+            const added = parseLines(lines, src);
+            if (!added.length) {
+              showError('등록할 문장이 없습니다. "영어 문장 | 한국어 해석" 형식으로 입력해 주세요.');
+              return;
+            }
+            state.sentences.unshift(...added);
+            saveState();
+            closeModals();
+            if (state.view === 'sentences') renderSentencesView();
             break;
           }
-        }
-      });
-
-      // ==================== INPUT & CHANGE LISTENERS ====================
-      document.addEventListener('input', function (e) {
-        if (e.target.id === 'full-input') fullState.input = e.target.value;
-        if (e.target.id === 'wrong-input') wrongState.input = e.target.value;
-        if (e.target.id === 'full-ai-custom') fullState.aiCustom = e.target.value;
-        if (e.target.id === 'wrong-ai-custom') wrongState.aiCustom = e.target.value;
-        if (e.target.id === 'list-search') renderSentenceList();
-        if (e.target.id === 'yt-lines') updateYtPreview(e.target.value);
-        if (e.target.classList && e.target.classList.contains('blank-multi-input')) {
-          const i = parseInt(e.target.dataset.blankIdx, 10);
-          blankState.inputs[i] = e.target.value;
-        }
-      });
-
-      document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Enter') return;
-        if (e.target.id === 'full-ai-custom') {
-          e.preventDefault();
-          const item = fullState.deck[fullState.idx];
-          const q = e.target.value.trim();
-          if (!q) { showToast('질문을 입력해 주세요.'); return; }
-          if (item) requestAiChip('full', item, 'custom', q);
-        }
-        if (e.target.id === 'wrong-ai-custom') {
-          e.preventDefault();
-          const item = wrongState.deck[wrongState.idx];
-          const q = e.target.value.trim();
-          if (!q) { showToast('질문을 입력해 주세요.'); return; }
-          if (item) requestAiChip('wrong', item, 'custom', q);
-        }
-      });
-
-      document.addEventListener('focusin', function (e) {
-        if (e.target.classList && e.target.classList.contains('blank-multi-input')) {
-          blankState.focusedIdx = parseInt(e.target.dataset.blankIdx, 10) || 0;
+          case 'delete-sentence':
+            state.sentences = state.sentences.filter(s => s.id !== btn.dataset.id);
+            saveState();
+            renderSentencesView();
+            break;
+          case 'delete-source': {
+            e.stopPropagation();
+            const src = btn.dataset.source;
+            state.sentences = state.sentences.filter(s => (s.source || '수동입력') !== src);
+            if (state.sourceFilter === src) state.sourceFilter = 'ALL';
+            saveState();
+            renderSentencesView();
+            break;
+          }
+          case 'filter-source':
+            state.sourceFilter = btn.dataset.source || 'ALL';
+            renderSentencesView();
+            break;
+          case 'delete-all':
+            state.sentences = [];
+            state.ytSourceMap = {};
+            state.ytCounter = 0;
+            state.manualCounter = 0;
+            state.sourceFilter = 'ALL';
+            saveState();
+            renderSentencesView();
+            break;
+          case 'export-json': {
+            const blob = new Blob([JSON.stringify({
+              version: '1.8',
+              exportedAt: new Date().toISOString(),
+              sentences: state.sentences,
+              ytSourceMap: state.ytSourceMap,
+              ytCounter: state.ytCounter,
+              manualCounter: state.manualCounter
+            }, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'youtube-english-master-v1.8-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+            a.click();
+            URL.revokeObjectURL(a.href);
+            break;
+          }
+          case 'speak-blank': {
+            const item = state.blankQueue[state.blankIndex];
+            if (item) speak(item.en);
+            break;
+          }
+          case 'stt-blank': {
+            const num = btn.dataset.blankNum;
+            const input = document.querySelector('#view-blank [data-blank-num="' + num + '"]');
+            if (input) startStt(input, btn);
+            break;
+          }
+          case 'check-blank': checkBlank(); break;
+          case 'next-blank':
+            state.blankIndex = (state.blankIndex + 1) % state.blankQueue.length;
+            renderBlankItem();
+            break;
+          case 'flip-flashcard':
+            document.getElementById('flash-inner').classList.toggle('is-flipped');
+            break;
+          case 'speak-flash': {
+            e.stopPropagation();
+            const item = state.flashQueue[state.flashIndex];
+            if (item) speak(item.en);
+            break;
+          }
+          case 'flash-wrong': {
+            const item = state.flashQueue[state.flashIndex];
+            if (item) {
+              const target = state.sentences.find(s => s.id === item.id);
+              if (target) target.wrongCount = (target.wrongCount || 0) + 1;
+              saveState();
+            }
+            state.flashIndex = (state.flashIndex + 1) % state.flashQueue.length;
+            renderFlashItem();
+            break;
+          }
+          case 'flash-master': {
+            const item = state.flashQueue[state.flashIndex];
+            if (item) {
+              const target = state.sentences.find(s => s.id === item.id);
+              if (target) target.correctCount = (target.correctCount || 0) + 1;
+              saveState();
+            }
+            state.flashIndex = (state.flashIndex + 1) % state.flashQueue.length;
+            renderFlashItem();
+            break;
+          }
+          case 'next-flash':
+            state.flashIndex = (state.flashIndex + 1) % state.flashQueue.length;
+            renderFlashItem();
+            break;
+          case 'speak-review': {
+            const item = state.reviewQueue[state.reviewIndex];
+            if (item) speak(item.en);
+            break;
+          }
+          case 'check-review': checkReview(); break;
+          case 'next-review':
+            state.reviewIndex = (state.reviewIndex + 1) % state.reviewQueue.length;
+            renderReviewItem();
+            break;
         }
       });
 
       document.addEventListener('change', function (e) {
-        if (e.target.id === 'full-count') initFull();
-        if (e.target.id === 'blank-count') initBlank();
-        if (e.target.id === 'list-source-filter') renderSentenceList();
-        if (e.target.id === 'input-import-json') {
+        const sel = e.target.closest('[data-source-selector]');
+        if (sel) {
+          if (sel.dataset.sourceSelector === 'blank') {
+            state.blankSource = sel.value;
+            initBlankQueue();
+          } else if (sel.dataset.sourceSelector === 'flash') {
+            state.flashSource = sel.value;
+            initFlashQueue();
+          }
+          return;
+        }
+
+        if (e.target.id === 'voice-rate-range') {
+          state.voiceRate = Number(e.target.value) || 1.3;
+          syncVoiceUI();
+          saveState();
+          return;
+        }
+
+        if (e.target.id === 'import-json-input') {
           const file = e.target.files && e.target.files[0];
           if (!file) return;
           const reader = new FileReader();
           reader.onload = function () {
             try {
-              const p = JSON.parse(String(reader.result));
-              state.sentences = Array.isArray(p.sentences) ? p.sentences.map(normalizeSentenceObj) : [];
-              state.ttsRate = p.ttsRate === 0.8 ? 0.8 : 1.0;
-              state.ytCounter = Number.isFinite(p.ytCounter) ? p.ytCounter : 0;
-              state.manualCounter = Number.isFinite(p.manualCounter) ? p.manualCounter : 0;
-              state.ytMap = (p.ytMap && typeof p.ytMap === 'object') ? p.ytMap : {};
-              saveState(); updateStats(); renderSourceFilter(); renderSentenceList();
-              showToast('백업 데이터를 불러왔습니다.');
-            } catch (err) {
-              showToast('올바른 JSON 파일이 아닙니다.');
+              const data = JSON.parse(String(reader.result || '{}'));
+              if (Array.isArray(data.sentences)) {
+                state.sentences = data.sentences;
+                state.ytSourceMap = data.ytSourceMap || {};
+                state.ytCounter = Number(data.ytCounter) || 0;
+                state.manualCounter = Number(data.manualCounter) || 0;
+                saveState();
+                populateSourceSelectors();
+                renderSentencesView();
+              }
+            } catch (_) {
+              showError('JSON 파일을 불러오지 못했습니다.');
             }
-            e.target.value = '';
           };
-          reader.readAsText(file);
+          reader.readAsText(file, 'utf-8');
+          e.target.value = '';
         }
       });
 
-      // ==================== INIT ====================
-      loadState();
-      goView('home');
-    });
+      document.addEventListener('DOMContentLoaded', function () {
+        loadState();
+        renderStats();
+        syncVoiceUI();
+        populateSourceSelectors();
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.getVoices();
+        }
+      });
+    })();
   </script>
 </body>
 </html>
